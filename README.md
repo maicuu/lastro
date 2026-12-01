@@ -67,6 +67,6 @@ php artisan test tests/Browser
 ## Onde está a regra de negócio
 
 - `app/Progress/ProgressCalculator.php`: horas que contam por categoria (com teto), total integralizado e impacto de uma validação.
-- `app/Actions/`: envio de atividade, revisão (com trava contra decisão dupla), matrícula e criação de coordenador.
+- `app/Actions/`: envio de atividade, revisão e matrícula (a decisão é uma escrita condicional sobre o registro ainda pendente, então duas decisões simultâneas nunca valem as duas) e criação de coordenador.
 - `app/Policies/`: quem vê o quê (o comprovante é visível só para o aluno dono e a coordenação do curso).
 - `resources/js/lib/flowchart-layout.ts`: escala comum, linha de teto e hachura do fluxograma.

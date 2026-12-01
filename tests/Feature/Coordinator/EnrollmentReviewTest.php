@@ -2,6 +2,8 @@
 
 use App\Enums\EnrollmentStatus;
 use App\Models\Enrollment;
+use Illuminate\Support\Facades\DB;
+use Inertia\Support\SessionKey;
 
 it('approves a pending enrollment of its course', function () {
     $course = makeCourse();
@@ -37,4 +39,18 @@ it('does not decide the same enrollment twice', function () {
     $this->actingAs(coordinatorOf($course))->post(route('coordinator.enrollments.reject', $enrollment))->assertRedirect();
 
     expect($enrollment->fresh()->status)->toBe(EnrollmentStatus::Approved);
+});
+
+it('keeps the enrollment decision that reached the database first', function () {
+    $course = makeCourse();
+    $enrollment = Enrollment::factory()->for($course)->create();
+    interleaveBefore('update "enrollments"', fn () => DB::table('enrollments')->where('id', $enrollment->id)->update([
+        'status' => EnrollmentStatus::Rejected->value,
+    ]));
+
+    $this->actingAs(coordinatorOf($course))->post(route('coordinator.enrollments.approve', $enrollment))
+        ->assertRedirect(route('coordinator.dashboard'))
+        ->assertSessionHas(SessionKey::FLASH_DATA, ['toast' => ['type' => 'error', 'message' => 'Esta matrícula já tinha sido decidida.']]);
+
+    expect($enrollment->fresh()->status)->toBe(EnrollmentStatus::Rejected);
 });

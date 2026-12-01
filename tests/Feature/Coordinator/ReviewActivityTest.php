@@ -3,6 +3,8 @@
 use App\Enums\ActivityStatus;
 use App\Models\Activity;
 use App\Models\ActivityCategory;
+use App\Models\User;
+use Illuminate\Support\Facades\DB;
 use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia as Assert;
 
@@ -61,6 +63,27 @@ it('refuses a second decision on the same activity', function () {
 
     expect($this->first->fresh()->status)->toBe(ActivityStatus::Rejected);
 });
+
+it('keeps the decision that reached the database first', function (string $action, array $payload, ActivityStatus $theirs) {
+    $colleague = User::factory()->coordinator()->create();
+    interleaveBefore('update "activities"', fn () => DB::table('activities')->where('id', $this->first->id)->update([
+        'status' => $theirs->value,
+        'rejection_reason' => $theirs === ActivityStatus::Rejected ? 'Decidida antes por outra pessoa.' : null,
+        'reviewed_by' => $colleague->id,
+        'reviewed_at' => now(),
+    ]));
+
+    $this->actingAs($this->coordinator)->post(route("coordinator.review.{$action}", $this->first), $payload)
+        ->assertRedirect(route('coordinator.review.show', $this->second))
+        ->assertSessionHas(SessionKey::FLASH_DATA, ['toast' => ['type' => 'error', 'message' => 'Esta atividade já tinha sido revisada.']]);
+
+    expect($this->first->fresh())
+        ->status->toBe($theirs)
+        ->reviewed_by->toBe($colleague->id);
+})->with([
+    'validar depois de uma rejeição' => ['approve', [], ActivityStatus::Rejected],
+    'rejeitar depois de uma validação' => ['reject', ['reason' => 'O certificado está ilegível.'], ActivityStatus::Approved],
+]);
 
 it('advances to the activity after the current one and wraps to the oldest at the end', function () {
     $third = Activity::factory()->for($this->student, 'student')->for($this->extensao, 'category')
