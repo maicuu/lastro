@@ -39,10 +39,9 @@ export function AppHeader() {
                 aria-current={active ? 'page' : undefined}
                 className={cn(
                     'relative inline-flex items-center gap-2 text-sm font-medium transition-colors',
-                    stacked ? 'py-2' : 'h-14',
+                    stacked ? 'self-start py-2' : 'h-14',
                     active ? 'text-ink' : 'text-ink-soft hover:text-ink',
                     active &&
-                        !stacked &&
                         'after:absolute after:inset-x-0 after:bottom-0 after:h-0.5 after:bg-ink',
                 )}
             >
@@ -50,7 +49,11 @@ export function AppHeader() {
                 {item.count ? (
                     <span className="min-w-5 bg-ink px-1 text-center text-xs text-paper condensed tabular-nums">
                         {item.count}
-                        <span className="sr-only"> pendentes</span>
+                        {item.badgeLabel ? (
+                            <span className="sr-only">
+                                {` ${item.badgeLabel(item.count)}`}
+                            </span>
+                        ) : null}
                     </span>
                 ) : null}
             </Link>
