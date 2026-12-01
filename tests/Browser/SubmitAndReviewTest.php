@@ -38,15 +38,17 @@ it('lets the coordinator validate with the keyboard and move on', function () {
     Storage::disk('local')->put('proofs/a.pdf', file_get_contents(base_path('tests/Browser/fixtures/certificado.pdf')));
     $first = Activity::factory()->for($student, 'student')->for($category, 'category')
         ->create(['title' => 'Primeira atividade', 'proof_path' => 'proofs/a.pdf', 'created_at' => now()->subDay()]);
-    Activity::factory()->for($student, 'student')->for($category, 'category')
+    $second = Activity::factory()->for($student, 'student')->for($category, 'category')
         ->create(['title' => 'Segunda atividade', 'proof_path' => 'proofs/a.pdf']);
 
     $this->actingAs(coordinatorOf($course));
 
-    // "Segunda atividade" já aparece na mini-coluna; o sinal de que a validação aconteceu e avançou é o toast
+    // "Segunda atividade" já aparece na mini-coluna antes da tecla; o toast prova a validação e a URL prova o avanço
     $page = visit(route('coordinator.review.show', $first))->assertSee('Primeira atividade');
     $page->script("window.dispatchEvent(new KeyboardEvent('keydown', { key: 'v' }))");
-    $page->assertSee('Atividade validada.')->assertNoJavaScriptErrors();
+    $page->assertSee('Atividade validada.')
+        ->assertRoute('coordinator.review.show', ['activity' => $second])
+        ->assertNoJavaScriptErrors();
 
     expect($first->fresh()->status)->toBe(ActivityStatus::Approved);
 });
