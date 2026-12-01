@@ -34,7 +34,7 @@ final class CoordinatorController extends Controller
 
     public function store(CoordinatorRequest $request, CreateCoordinator $create): RedirectResponse
     {
-        $create->handle($request->string('name')->trim()->toString(), $request->string('email')->trim()->toString());
+        $create->handle($request->string('name')->trim()->toString(), $request->string('email')->toString());
         Inertia::flash('toast', [
             'type' => 'success',
             'message' => 'Coordenador criado. O link para definir a senha foi enviado (em ambiente local, veja storage/logs/laravel.log).',
