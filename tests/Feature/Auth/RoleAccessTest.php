@@ -44,3 +44,31 @@ it('treats a student with no enrollment row as pending', function () {
             ->where('course', null)
             ->where('enrollment', null));
 });
+
+it('forbids each role from the pages of the other roles', function (string $role, string $route) {
+    $user = match ($role) {
+        'student' => approvedStudent(),
+        'coordinator' => User::factory()->coordinator()->create(),
+        'admin' => User::factory()->admin()->create(),
+    };
+
+    $this->actingAs($user)->get(route($route))->assertForbidden();
+})->with([
+    'aluno na coordenação' => ['student', 'coordinator.dashboard'],
+    'aluno na administração' => ['student', 'admin.courses.index'],
+    'coordenação no painel do aluno' => ['coordinator', 'student.dashboard'],
+    'coordenação na espera do aluno' => ['coordinator', 'student.waiting'],
+    'coordenação na administração' => ['coordinator', 'admin.courses.index'],
+    'administração no painel do aluno' => ['admin', 'student.dashboard'],
+    'administração na espera do aluno' => ['admin', 'student.waiting'],
+    'administração na coordenação' => ['admin', 'coordinator.dashboard'],
+]);
+
+it('sends guests to the login page on every protected home', function (string $route) {
+    $this->get(route($route))->assertRedirect(route('login'));
+})->with([
+    'painel do aluno' => ['student.dashboard'],
+    'espera do aluno' => ['student.waiting'],
+    'coordenação' => ['coordinator.dashboard'],
+    'administração' => ['admin.courses.index'],
+]);
