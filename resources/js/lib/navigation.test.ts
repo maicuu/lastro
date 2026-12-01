@@ -30,8 +30,16 @@ describe('item ativo no menu da coordenação', () => {
         ).toEqual(['Categorias']);
     });
 
-    it('não marca a fila em páginas de outros itens nem em prefixos parecidos', () => {
-        expect(activeTitles('coordinator', '/coordenacao/alunos')).toEqual([]);
+    it('marca só Alunos na lista e na ficha do aluno', () => {
+        expect(activeTitles('coordinator', '/coordenacao/alunos')).toEqual([
+            'Alunos',
+        ]);
+        expect(activeTitles('coordinator', '/coordenacao/alunos/5')).toEqual([
+            'Alunos',
+        ]);
+    });
+
+    it('não marca a fila em prefixos parecidos', () => {
         expect(activeTitles('coordinator', '/coordenacao/revisaox')).toEqual(
             [],
         );

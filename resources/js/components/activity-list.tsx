@@ -11,6 +11,7 @@ type Props = {
     onSelect: (id: number) => void;
     filter: number | null;
     onClearFilter: () => void;
+    emptyMessage?: string;
 };
 
 export function ActivityList({
@@ -20,6 +21,7 @@ export function ActivityList({
     onSelect,
     filter,
     onClearFilter,
+    emptyMessage = 'Nenhuma atividade ainda. Envie a primeira e acompanhe aqui.',
 }: Props) {
     const byId = new Map(categories.map((c) => [c.id, c]));
     const filtered = filter === null ? undefined : byId.get(filter);
@@ -47,9 +49,7 @@ export function ActivityList({
                 )}
             </div>
             {rows.length === 0 ? (
-                <p className="py-6 text-sm text-ink-soft">
-                    Nenhuma atividade ainda. Envie a primeira e acompanhe aqui.
-                </p>
+                <p className="py-6 text-sm text-ink-soft">{emptyMessage}</p>
             ) : (
                 <ul className="divide-y divide-rule">
                     {rows.map((a) => {

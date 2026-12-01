@@ -85,6 +85,7 @@ export default function StudentShow({ student, progress, activities }: Props) {
                     onSelect={setSelectedId}
                     filter={null}
                     onClearFilter={() => setSelectedId(null)}
+                    emptyMessage="Este aluno ainda não enviou atividades."
                 />
             </div>
             {!isDesktop && (
