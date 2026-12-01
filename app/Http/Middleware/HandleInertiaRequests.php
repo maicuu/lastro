@@ -46,10 +46,9 @@ class HandleInertiaRequests extends Middleware
             'name' => config('app.name'),
             'institution' => config('lastro.institution'),
             'demo' => (bool) config('lastro.demo'),
-            'auth' => ['user' => $user],
+            'auth' => ['user' => $user?->only(['id', 'name', 'email', 'role'])],
             'enrollment' => fn () => $this->enrollment($user),
             'badges' => fn () => $this->badges($user),
-            'sidebarOpen' => false,
         ];
     }
 

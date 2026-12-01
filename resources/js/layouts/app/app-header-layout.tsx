@@ -5,9 +5,9 @@ import type { AppLayoutProps } from '@/types';
 
 export default function AppHeaderLayout({ children }: AppLayoutProps) {
     return (
-        <AppShell variant="header">
+        <AppShell>
             <AppHeader />
-            <AppContent variant="header">{children}</AppContent>
+            <AppContent>{children}</AppContent>
         </AppShell>
     );
 }
