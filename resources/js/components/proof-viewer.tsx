@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react';
-import type { PDFDocumentProxy, RenderTask } from 'pdfjs-dist';
+import type { PDFDocumentProxy, RenderTask, TextLayer } from 'pdfjs-dist';
 // ?worker&url: o worker sai como um .js do build (o servidor dos testes de
 // navegador só entrega .js inteiro; .mjs chegava cortado)
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?worker&url';
@@ -242,16 +242,21 @@ function PdfPage({
     name: string;
 }) {
     const canvas = useRef<HTMLCanvasElement>(null);
+    const text = useRef<HTMLDivElement>(null);
     const [drawn, setDrawn] = useState(false);
 
     useEffect(() => {
         let task: RenderTask | null = null;
+        let layer: TextLayer | null = null;
         let cancelled = false;
 
         void (async () => {
-            const page = await doc.getPage(number);
+            const [pdfjs, page] = await Promise.all([
+                import('pdfjs-dist'),
+                doc.getPage(number),
+            ]);
 
-            if (cancelled || !canvas.current) {
+            if (cancelled || !canvas.current || !text.current) {
                 return;
             }
 
@@ -274,8 +279,23 @@ function PdfPage({
                 transform: ratio === 1 ? undefined : [ratio, 0, 0, ratio, 0, 0],
             });
 
+            // o texto de verdade, transparente e na mesma escala do canvas
+            // (em px de CSS): dá para selecionar, buscar com Ctrl+F e ler com
+            // leitor de tela
+            const container = text.current;
+            container.replaceChildren();
+            container.style.setProperty(
+                '--total-scale-factor',
+                String(viewport.scale),
+            );
+            layer = new pdfjs.TextLayer({
+                textContentSource: page.streamTextContent(),
+                container,
+                viewport,
+            });
+
             try {
-                await task.promise;
+                await Promise.all([task.promise, layer.render()]);
                 setDrawn(true);
             } catch {
                 // desenho cancelado por um novo tamanho: o próximo assume
@@ -285,6 +305,7 @@ function PdfPage({
         return () => {
             cancelled = true;
             task?.cancel();
+            layer?.cancel();
         };
     }, [doc, number, width]);
 
@@ -292,12 +313,13 @@ function PdfPage({
         <div
             data-pdf-page={number}
             data-drawn={drawn || undefined}
-            role="img"
-            aria-label={`${name}, página ${number} de ${pages}`}
-            className="border border-rule bg-paper"
+            role="group"
+            aria-label={`Página ${number} de ${pages} do comprovante ${name}`}
+            className="relative border border-rule bg-paper"
             style={drawn ? undefined : { width, minHeight: 200 }}
         >
-            <canvas ref={canvas} className="block" />
+            <canvas ref={canvas} aria-hidden className="block" />
+            <div ref={text} className="pdf-text" />
         </div>
     );
 }
