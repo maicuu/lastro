@@ -39,11 +39,11 @@ Os botões de demonstração da tela de login só funcionam depois de `php artis
 
 Use os botões (aluna, coordenação, administração) ou entre com as contas abaixo, todas com a senha `password`:
 
-| Perfil | E-mail |
-|---|---|
-| Aluna (142 de 200 h) | aluna@lastro.test |
-| Coordenação (ADS) | coordenacao@lastro.test |
-| Administração | admin@lastro.test |
+| Perfil               | E-mail                  |
+| -------------------- | ----------------------- |
+| Aluna (142 de 200 h) | aluna@lastro.test       |
+| Coordenação (ADS)    | coordenacao@lastro.test |
+| Administração        | admin@lastro.test       |
 
 Os e-mails, como o link de definição de senha de um coordenador novo, não são enviados: com `MAIL_MAILER=log` eles vão para `storage/logs/laravel.log`.
 
