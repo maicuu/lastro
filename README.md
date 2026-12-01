@@ -4,6 +4,76 @@ Controle de horas complementares: o aluno envia cada atividade com o comprovante
 
 > Reescrita, em stack atual, de um sistema acadêmico que fiz em 2019 (Laravel 5.7). A instituição dos dados de demonstração ("Faculdade Serra Clara") e todos os dados são fictícios.
 
+## Telas
+
+As capturas abaixo usam os dados de demonstração, todos fictícios (instituição "Faculdade Serra Clara", alunos e comprovantes sintéticos).
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/02-painel-aluno.png" alt="Painel da aluna: 142 de 200 horas, fluxograma de integralização com as linhas de teto e a hachura das horas acima do teto, e a decisão nova no painel lateral" width="100%"><br>
+      <sub><b>Painel do aluno.</b> O fluxograma de integralização mostra o teto de cada categoria e hachura o que passa dele; ao lado, a decisão nova e o comprovante.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/05-modo-revisao.png" alt="Modo revisão da coordenação: comprovante PDF desenhado como folha de papel e, ao lado, a frase de impacto e a coluna da categoria" width="100%"><br>
+      <sub><b>Modo revisão.</b> A coordenação decide com o comprovante à vista e vê o impacto da validação na categoria antes de confirmar (atalhos V e R).</sub>
+    </td>
+  </tr>
+</table>
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/01-entrada.png" alt="Tela de entrada com o fluxograma ilustrativo e os botões de demonstração" width="100%"><br>
+      <sub>Entrada: identidade, fluxograma ilustrativo e acesso de demonstração com um clique.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/03-enviar-atividade.png" alt="Formulário de envio de atividade com a prévia do impacto, mostrando horas acima do teto" width="100%"><br>
+      <sub>Envio de atividade: a prévia avisa, antes do envio, quando as horas passariam do teto.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/04-fila-coordenacao.png" alt="Fila de revisão da coordenação com as matrículas aguardando aprovação" width="100%"><br>
+      <sub>Fila da coordenação: comprovantes mais antigos primeiro e matrículas aguardando aprovação.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/06-revisao-rejeitar.png" alt="Modo revisão com o formulário de rejeição aberto e o motivo digitado" width="100%"><br>
+      <sub>Rejeição: o motivo é obrigatório e o aluno o lê no painel dele.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/07-ficha-aluno.png" alt="Ficha de um aluno na coordenação, com o fluxograma e a categoria acima do teto" width="100%"><br>
+      <sub>Ficha do aluno vista pela coordenação, com o mesmo fluxograma.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/08-alunos.png" alt="Lista de alunos do curso com a barra de progresso de cada um" width="100%"><br>
+      <sub>Alunos do curso, com a barra de progresso de cada um.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/09-categorias.png" alt="Categorias do curso com teto de horas e número de atividades" width="100%"><br>
+      <sub>Categorias do curso, cada uma com seu teto de horas.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/screenshots/10-admin-cursos.png" alt="Administração: lista de cursos com carga exigida e coordenação" width="100%"><br>
+      <sub>Administração: cursos, carga exigida e coordenação.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/screenshots/11-relatorio-pdf.png" alt="Primeira página do relatório em PDF do aluno, com horas por categoria, teto e lista de atividades" width="100%"><br>
+      <sub>Relatório em PDF do aluno: horas por categoria, teto e atividades enviadas.</sub>
+    </td>
+    <td width="50%" valign="top" align="center">
+      <img src="docs/screenshots/12-painel-aluno-celular.png" alt="Painel do aluno no celular, com o fluxograma em barras horizontais e a lista de atividades" width="50%"><br>
+      <sub>O painel no celular: o fluxograma vira barras horizontais, uma por categoria.</sub>
+    </td>
+  </tr>
+</table>
+
 ## Stack
 
 Laravel 13 · Inertia v3 · React 19 · TypeScript · Tailwind 4 · shadcn/ui · Wayfinder · Fortify · Pest · Larastan · SQLite · dompdf
