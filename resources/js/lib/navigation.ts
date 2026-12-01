@@ -1,3 +1,4 @@
+import { index as coordinatorsIndex } from '@/routes/admin/coordinators';
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { dashboard as coordinatorDashboard } from '@/routes/coordinator';
 import { index as categoriesIndex } from '@/routes/coordinator/categories';
@@ -39,6 +40,9 @@ export function navItemsFor(role: Role, badges: Badges): HeaderNavItem[] {
                 { title: 'Categorias', href: categoriesIndex() },
             ];
         case 'admin':
-            return [{ title: 'Cursos', href: coursesIndex() }];
+            return [
+                { title: 'Cursos', href: coursesIndex() },
+                { title: 'Coordenadores', href: coordinatorsIndex() },
+            ];
     }
 }
