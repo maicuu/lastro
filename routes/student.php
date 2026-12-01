@@ -3,6 +3,7 @@
 use App\Http\Controllers\Student\ActivityController;
 use App\Http\Controllers\Student\ActivitySeenController;
 use App\Http\Controllers\Student\DashboardController;
+use App\Http\Controllers\Student\ReportController;
 use App\Http\Controllers\Student\WaitingController;
 use Illuminate\Support\Facades\Route;
 
@@ -11,6 +12,7 @@ Route::middleware(['auth', 'role:student'])->group(function () {
 
     Route::middleware('enrollment.approved')->group(function () {
         Route::get('painel', DashboardController::class)->name('student.dashboard');
+        Route::get('relatorio', ReportController::class)->name('student.report');
         Route::patch('atividades/{activity}/visto', ActivitySeenController::class)->name('student.activities.seen');
 
         Route::get('atividades/nova', [ActivityController::class, 'create'])->name('student.activities.create');

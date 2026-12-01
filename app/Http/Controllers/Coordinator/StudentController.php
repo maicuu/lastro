@@ -7,8 +7,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\ActivityResource;
 use App\Models\User;
 use App\Progress\ProgressCalculator;
+use App\Reports\StudentReport;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response as HttpResponse;
 use Illuminate\Support\Facades\Gate;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -56,5 +58,12 @@ final class StudentController extends Controller
             'progress' => $calculator->forStudent($student)->toArray(),
             'activities' => ActivityResource::collection($student->activities()->oldest()->orderBy('id')->get())->resolve(),
         ]);
+    }
+
+    public function report(User $student, StudentReport $report): HttpResponse
+    {
+        Gate::authorize('viewStudent', $student);
+
+        return $report->stream($student);
     }
 }

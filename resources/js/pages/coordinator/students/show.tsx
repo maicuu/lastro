@@ -7,7 +7,7 @@ import { ProgressStrip } from '@/components/progress-strip';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks/use-media-query';
 import { show as reviewShow } from '@/routes/coordinator/review';
-import { index } from '@/routes/coordinator/students';
+import { index, report } from '@/routes/coordinator/students';
 import type { ActivityItem, StudentProgress } from '@/types';
 
 type Props = {
@@ -63,7 +63,19 @@ export default function StudentShow({ student, progress, activities }: Props) {
                     {student.email}
                 </p>
                 <div className="mt-6">
-                    <ProgressStrip progress={progress} />
+                    <ProgressStrip
+                        progress={progress}
+                        action={
+                            <a
+                                href={report.url(student.id)}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-sm underline underline-offset-4"
+                            >
+                                Relatório do aluno (PDF)
+                            </a>
+                        }
+                    />
                 </div>
                 <div className="mt-10 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
                     <FlowChart

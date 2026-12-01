@@ -11,6 +11,18 @@ enum CategoryColor: string
     case Violet = 'violet';
     case Orange = 'orange';
 
+    public function hex(): string
+    {
+        return match ($this) {
+            self::Cyan => '#2B8CC4',
+            self::Yellow => '#F2B705',
+            self::Magenta => '#D94F8C',
+            self::Green => '#3FA34D',
+            self::Violet => '#7353BA',
+            self::Orange => '#E8772E',
+        };
+    }
+
     /**
      * @param  array<int, self>  $used
      */

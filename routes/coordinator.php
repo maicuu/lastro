@@ -13,6 +13,7 @@ Route::middleware(['auth', 'role:coordinator'])->prefix('coordenacao')->name('co
     Route::post('matriculas/{enrollment}/recusar', [EnrollmentController::class, 'reject'])->name('enrollments.reject');
     Route::get('alunos', [StudentController::class, 'index'])->name('students.index');
     Route::get('alunos/{student}', [StudentController::class, 'show'])->name('students.show');
+    Route::get('alunos/{student}/relatorio', [StudentController::class, 'report'])->name('students.report');
     Route::get('revisao/{activity}', [ReviewController::class, 'show'])->name('review.show');
     Route::post('revisao/{activity}/validar', [ReviewController::class, 'approve'])->name('review.approve');
     Route::post('revisao/{activity}/rejeitar', [ReviewController::class, 'reject'])->name('review.reject');

@@ -6,7 +6,7 @@ import { FlowChart } from '@/components/flowchart/flow-chart';
 import { ProgressStrip } from '@/components/progress-strip';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks/use-media-query';
-import { dashboard } from '@/routes/student';
+import { dashboard, report } from '@/routes/student';
 import { create, seen } from '@/routes/student/activities';
 import type { ActivityItem, StudentProgress } from '@/types';
 
@@ -71,12 +71,22 @@ export default function StudentDashboard({
                 <ProgressStrip
                     progress={progress}
                     action={
-                        <Link
-                            href={create()}
-                            className="inline-flex h-10 items-center bg-ink px-4 font-medium text-paper hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
-                        >
-                            Enviar atividade
-                        </Link>
+                        <div className="flex flex-wrap items-center gap-3">
+                            <a
+                                href={report.url()}
+                                target="_blank"
+                                rel="noreferrer"
+                                className="text-sm underline underline-offset-4"
+                            >
+                                Baixar relatório (PDF)
+                            </a>
+                            <Link
+                                href={create()}
+                                className="inline-flex h-10 items-center bg-ink px-4 font-medium text-paper hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink"
+                            >
+                                Enviar atividade
+                            </Link>
+                        </div>
                     }
                 />
                 <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,2fr)_minmax(320px,1fr)]">
