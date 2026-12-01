@@ -1,6 +1,7 @@
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { dashboard as coordinatorDashboard } from '@/routes/coordinator';
 import { dashboard as studentDashboard } from '@/routes/student';
+import { create as createActivity } from '@/routes/student/activities';
 import type { Badges, NavItem, Role } from '@/types';
 
 export type HeaderNavItem = NavItem & {
@@ -23,6 +24,7 @@ export function navItemsFor(role: Role, badges: Badges): HeaderNavItem[] {
                     count: badges.unseenDecisions,
                     badgeLabel: plural('decisão nova', 'decisões novas'),
                 },
+                { title: 'Enviar atividade', href: createActivity() },
             ];
         case 'coordinator':
             return [
