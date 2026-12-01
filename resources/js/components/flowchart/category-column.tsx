@@ -70,7 +70,7 @@ export function CategoryColumn({
                 className={cn(
                     'relative',
                     vertical
-                        ? 'border-b-2 border-ink'
+                        ? 'mr-3.5 border-b-2 border-ink'
                         : 'h-11 border-l-2 border-ink',
                 )}
                 style={vertical ? { height: extent } : { width: '100%' }}
@@ -99,7 +99,7 @@ export function CategoryColumn({
                         className={cn(
                             'pointer-events-none absolute border-ink',
                             vertical
-                                ? '-inset-x-1.5 border-t-2'
+                                ? '-right-3.5 -left-1.5 border-t-2'
                                 : '-inset-y-1.5 border-l-2',
                         )}
                         style={
@@ -110,10 +110,10 @@ export function CategoryColumn({
                     >
                         <span
                             className={cn(
-                                'absolute bg-paper px-1 text-[11px] font-semibold tracking-wide uppercase condensed',
+                                'absolute text-[11px] leading-none font-semibold tracking-wide uppercase condensed',
                                 vertical
-                                    ? '-top-5 right-1'
-                                    : 'top-full right-1 leading-none',
+                                    ? 'right-0.5 bottom-1 rotate-180 [writing-mode:vertical-rl]'
+                                    : 'top-full right-1 bg-paper px-1',
                             )}
                         >
                             teto

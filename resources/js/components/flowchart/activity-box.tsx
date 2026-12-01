@@ -33,6 +33,14 @@ export function ActivityBox({
               right: 0,
           }
         : { left: box.offset, width: Math.max(box.size, 2), top: 0, bottom: 0 };
+    const fill =
+        box.status === 'approved' ? categoryFill(color) : categoryTint(color);
+    // o texto sobre a hachura leva um fundo opaco da própria cor da caixa:
+    // as listras de tinta sob as letras derrubavam o contraste abaixo de 4,5:1
+    const backing = {
+        className: '-mx-0.5 self-start px-0.5',
+        style: { backgroundColor: fill.backgroundColor },
+    };
     const hatch =
         box.overCapFrom === null
             ? null
@@ -59,22 +67,29 @@ export function ActivityBox({
                 (activity.unseen || highlighted) &&
                     'shadow-[0_0_0_2px_var(--paper),0_0_0_4px_var(--ink)]',
             )}
-            style={{
-                ...position,
-                ...(box.status === 'approved'
-                    ? categoryFill(color)
-                    : categoryTint(color)),
-            }}
+            style={{ ...position, ...fill }}
         >
             {hatch && (
                 <span aria-hidden className="absolute hatch" style={hatch} />
             )}
             {showText && (
                 <span className="relative flex h-full flex-col justify-between gap-1 p-1.5 text-xs leading-tight">
-                    <span className="line-clamp-2 font-medium">
+                    <span
+                        className={cn(
+                            'line-clamp-2 font-medium',
+                            hatch && backing.className,
+                        )}
+                        style={hatch ? backing.style : undefined}
+                    >
                         {activity.title}
                     </span>
-                    <span className="condensed tabular-nums">
+                    <span
+                        className={cn(
+                            'condensed tabular-nums',
+                            hatch && backing.className,
+                        )}
+                        style={hatch ? backing.style : undefined}
+                    >
                         {activity.hours} h
                     </span>
                 </span>

@@ -69,6 +69,76 @@ describe('placeColumn', () => {
         expect(column.boxes[1].overCapFrom).toBe(10);
     });
 
+    it('does not mark boxes that close the cap exactly, even with a fractional scale', () => {
+        const column = placeColumn(
+            cat({
+                maxHours: 20,
+                activities: [
+                    { id: 1, hours: 5, status: 'approved' },
+                    { id: 2, hours: 14, status: 'approved' },
+                    { id: 3, hours: 1, status: 'approved' },
+                ],
+            }),
+            560 / 60,
+        );
+
+        expect(column.boxes.map((b) => b.overCapFrom)).toEqual([
+            null,
+            null,
+            null,
+        ]);
+    });
+
+    it('never reports an excess for any three boxes that sum exactly to the cap', () => {
+        const cap = 30;
+        const wrong: string[] = [];
+
+        for (const pxPerHour of [560 / 60, 560 / 102, 7 / 3, 0.1 + 0.2]) {
+            for (let a = 1; a < cap - 1; a++) {
+                for (let b = 1; a + b < cap; b++) {
+                    const column = placeColumn(
+                        cat({
+                            maxHours: cap,
+                            activities: [
+                                { id: 1, hours: a, status: 'approved' },
+                                { id: 2, hours: b, status: 'approved' },
+                                {
+                                    id: 3,
+                                    hours: cap - a - b,
+                                    status: 'approved',
+                                },
+                            ],
+                        }),
+                        pxPerHour,
+                    );
+
+                    if (column.boxes.some((box) => box.overCapFrom !== null)) {
+                        wrong.push(`${pxPerHour}: ${a}+${b}+${cap - a - b}`);
+                    }
+                }
+            }
+        }
+
+        expect(wrong).toEqual([]);
+    });
+
+    it('splits a box that crosses a cap on a fractional scale at the exact hour', () => {
+        const column = placeColumn(
+            cat({
+                maxHours: 20,
+                activities: [
+                    { id: 1, hours: 5, status: 'approved' },
+                    { id: 2, hours: 14, status: 'approved' },
+                    { id: 3, hours: 3, status: 'approved' },
+                ],
+            }),
+            560 / 60,
+        );
+
+        expect(column.boxes[1].overCapFrom).toBeNull();
+        expect(column.boxes[2].overCapFrom).toBeCloseTo((560 / 60) * 1, 9);
+    });
+
     it('draws no cap for uncapped categories', () => {
         expect(placeColumn(cat({ maxHours: null }), 1).capAt).toBeNull();
     });

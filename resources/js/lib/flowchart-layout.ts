@@ -33,6 +33,9 @@ export type PlacedColumn = {
 
 export const SCALE_FLOOR_HOURS = 40;
 
+/** tolerância, em horas, ao comparar uma pilha com o teto */
+const HOURS_EPSILON = 1e-9;
+
 function stackHours(category: ChartCategory): number {
     return category.activities.reduce(
         (sum, activity) => sum + activity.hours,
@@ -55,29 +58,35 @@ export function placeColumn(
         ...category.activities.filter((a) => a.status === 'approved'),
         ...category.activities.filter((a) => a.status === 'pending'),
     ];
-    const capAt =
-        category.maxHours === null ? null : category.maxHours * pxPerHour;
-    let cursor = 0;
+    const capHours = category.maxHours;
+    const capAt = capHours === null ? null : capHours * pxPerHour;
+    // o acúmulo e a comparação com o teto são feitos em horas: somar produtos
+    // fracionários em px deixa resíduos de ~1e-14 que acusavam excesso falso
+    let usedHours = 0;
 
     const boxes = ordered.map((activity): PlacedBox => {
-        const size = activity.hours * pxPerHour;
-        const offset = cursor;
-        cursor += size;
+        const startHours = usedHours;
+        usedHours += activity.hours;
         const overCapFrom =
-            capAt !== null && offset + size > capAt
-                ? Math.max(0, capAt - offset)
+            capHours !== null && usedHours - capHours > HOURS_EPSILON
+                ? Math.max(0, capHours - startHours) * pxPerHour
                 : null;
 
         return {
             id: activity.id,
             status: activity.status,
-            offset,
-            size,
+            offset: startHours * pxPerHour,
+            size: activity.hours * pxPerHour,
             overCapFrom,
         };
     });
 
-    return { categoryId: category.id, capAt, boxes, stack: cursor };
+    return {
+        categoryId: category.id,
+        capAt,
+        boxes,
+        stack: usedHours * pxPerHour,
+    };
 }
 
 export function layoutChart(categories: ChartCategory[], extent: number) {
