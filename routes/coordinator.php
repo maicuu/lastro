@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Coordinator\CategoryController;
 use App\Http\Controllers\Coordinator\DashboardController;
 use App\Http\Controllers\Coordinator\EnrollmentController;
 use App\Http\Controllers\Coordinator\ReviewController;
@@ -15,4 +16,9 @@ Route::middleware(['auth', 'role:coordinator'])->prefix('coordenacao')->name('co
     Route::get('revisao/{activity}', [ReviewController::class, 'show'])->name('review.show');
     Route::post('revisao/{activity}/validar', [ReviewController::class, 'approve'])->name('review.approve');
     Route::post('revisao/{activity}/rejeitar', [ReviewController::class, 'reject'])->name('review.reject');
+
+    Route::resource('categorias', CategoryController::class)
+        ->parameters(['categorias' => 'category'])
+        ->names('categories')
+        ->except('show');
 });

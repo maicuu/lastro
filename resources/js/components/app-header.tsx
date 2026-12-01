@@ -17,19 +17,23 @@ import {
 import { UserMenuContent } from '@/components/user-menu-content';
 import { useCurrentUrl } from '@/hooks/use-current-url';
 import { useInitials } from '@/hooks/use-initials';
-import { navItemsFor, type HeaderNavItem } from '@/lib/navigation';
+import {
+    isNavItemActive,
+    navItemsFor,
+    type HeaderNavItem,
+} from '@/lib/navigation';
 import { cn } from '@/lib/utils';
 import { home } from '@/routes';
 
 export function AppHeader() {
     const { auth, badges, enrollment, institution } = usePage().props;
     const getInitials = useInitials();
-    const { isCurrentOrParentUrl } = useCurrentUrl();
+    const { currentUrl } = useCurrentUrl();
     const items = navItemsFor(auth.user.role, badges);
     const context = enrollment?.course ?? institution;
 
     const renderItem = (item: HeaderNavItem, stacked: boolean) => {
-        const active = isCurrentOrParentUrl(item.href);
+        const active = isNavItemActive(item, currentUrl);
 
         return (
             <Link
