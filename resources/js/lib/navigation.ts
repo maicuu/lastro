@@ -1,5 +1,6 @@
 import { index as coursesIndex } from '@/routes/admin/courses';
 import { dashboard as coordinatorDashboard } from '@/routes/coordinator';
+import { index as categoriesIndex } from '@/routes/coordinator/categories';
 import { dashboard as studentDashboard } from '@/routes/student';
 import type { Badges, NavItem, Role } from '@/types';
 
@@ -35,6 +36,7 @@ export function navItemsFor(role: Role, badges: Badges): HeaderNavItem[] {
                         'revisões pendentes',
                     ),
                 },
+                { title: 'Categorias', href: categoriesIndex() },
             ];
         case 'admin':
             return [{ title: 'Cursos', href: coursesIndex() }];
