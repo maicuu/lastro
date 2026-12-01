@@ -38,4 +38,12 @@ final class CoordinatorRequest extends FormRequest
     {
         return ['name' => 'nome', 'email' => 'e-mail'];
     }
+
+    /**
+     * @return array<string, string>
+     */
+    public function messages(): array
+    {
+        return ['email.unique' => 'Já existe uma conta com este e-mail.'];
+    }
 }

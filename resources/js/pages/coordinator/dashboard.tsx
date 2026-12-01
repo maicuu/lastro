@@ -1,4 +1,5 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, router } from '@inertiajs/react';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { categoryFill } from '@/lib/category-colors';
 import { formatDate } from '@/lib/format';
@@ -112,7 +113,7 @@ export default function CoordinatorDashboard({
                                             <Link
                                                 href={show(item.id)}
                                                 prefetch={index < 3}
-                                                className="-mx-2 grid grid-cols-[1.25rem_12px_1fr_auto] items-center gap-3 px-2 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:grid-cols-[2rem_12px_1fr_auto]"
+                                                className="grid grid-cols-[1.25rem_12px_1fr_auto] items-center gap-3 px-2 py-3 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:grid-cols-[2rem_12px_1fr_auto]"
                                             >
                                                 <span className="text-right text-xs text-ink-soft condensed tabular-nums">
                                                     {index + 1}
@@ -155,7 +156,16 @@ export default function CoordinatorDashboard({
                         )}
                     </section>
 
-                    <section aria-labelledby="enrollments-title">
+                    {/* abaixo de lg, matrículas aguardando vêm antes da fila:
+                        são poucas e travam o envio dos alunos */}
+                    <section
+                        aria-labelledby="enrollments-title"
+                        className={
+                            enrollments.length > 0
+                                ? 'order-first lg:order-none'
+                                : undefined
+                        }
+                    >
                         <h2 id="enrollments-title" className={sectionTitle}>
                             Matrículas aguardando
                         </h2>
@@ -194,25 +204,30 @@ export default function CoordinatorDashboard({
                                                     </Button>
                                                 )}
                                             </Form>
-                                            <Form
-                                                {...rejectEnrollment.form(
-                                                    enrollment.id,
-                                                )}
-                                                options={{
-                                                    preserveScroll: true,
-                                                }}
+                                            <ConfirmDialog
+                                                title={`Recusar a matrícula de ${enrollment.name}?`}
+                                                description="A recusa é definitiva: o aluno verá que a matrícula foi recusada e não poderá enviar atividades."
+                                                confirmLabel="Recusar matrícula"
+                                                onConfirm={() =>
+                                                    router.post(
+                                                        rejectEnrollment.url(
+                                                            enrollment.id,
+                                                        ),
+                                                        {},
+                                                        {
+                                                            preserveScroll: true,
+                                                        },
+                                                    )
+                                                }
                                             >
-                                                {({ processing }) => (
-                                                    <Button
-                                                        size="sm"
-                                                        variant="outline"
-                                                        disabled={processing}
-                                                        aria-label={`Recusar matrícula de ${enrollment.name}`}
-                                                    >
-                                                        Recusar
-                                                    </Button>
-                                                )}
-                                            </Form>
+                                                <Button
+                                                    size="sm"
+                                                    variant="outline"
+                                                    aria-label={`Recusar matrícula de ${enrollment.name}`}
+                                                >
+                                                    Recusar
+                                                </Button>
+                                            </ConfirmDialog>
                                         </div>
                                     </li>
                                 ))}

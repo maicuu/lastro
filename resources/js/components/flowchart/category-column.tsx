@@ -4,6 +4,9 @@ import type { PlacedColumn } from '@/lib/flowchart-layout';
 import { cn } from '@/lib/utils';
 import type { ActivityItem, CategoryProgress } from '@/types';
 
+/** px que o rótulo vertical "teto" ocupa acima da linha */
+const CAP_LABEL_ROOM = 36;
+
 type Props = {
     category: CategoryProgress;
     column: PlacedColumn;
@@ -17,6 +20,8 @@ type Props = {
     highlightedId?: number | null;
     onSelect?: (id: number) => void;
     onSelectCategory?: (id: number) => void;
+    /** esta categoria é o filtro atual da lista de atividades */
+    filtering?: boolean;
 };
 
 export function CategoryColumn({
@@ -29,6 +34,7 @@ export function CategoryColumn({
     highlightedId = null,
     onSelect,
     onSelectCategory,
+    filtering = false,
 }: Props) {
     const vertical = orientation === 'vertical';
     const summary = [
@@ -45,7 +51,19 @@ export function CategoryColumn({
                 type="button"
                 onClick={() => onSelectCategory?.(category.id)}
                 disabled={!onSelectCategory}
-                className="flex items-center gap-1.5 text-left text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink enabled:hover:underline"
+                aria-pressed={onSelectCategory ? filtering : undefined}
+                aria-controls={onSelectCategory ? 'activity-list' : undefined}
+                title={
+                    onSelectCategory
+                        ? filtering
+                            ? 'Mostrar todas as atividades na lista'
+                            : `Mostrar só ${category.name} na lista`
+                        : undefined
+                }
+                className={cn(
+                    'flex items-center gap-1.5 text-left text-sm font-semibold underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ink enabled:hover:underline',
+                    filtering && 'underline decoration-2',
+                )}
             >
                 <span
                     aria-hidden
@@ -112,8 +130,14 @@ export function CategoryColumn({
                             className={cn(
                                 'absolute text-[11px] leading-none font-semibold tracking-wide uppercase condensed',
                                 vertical
-                                    ? 'right-0.5 bottom-1 rotate-180 [writing-mode:vertical-rl]'
+                                    ? 'right-0.5 rotate-180 [writing-mode:vertical-rl]'
                                     : 'top-full right-1 bg-paper px-1',
+                                // teto no alto da coluna: o rótulo desce para
+                                // baixo da linha e não invade o que vem acima
+                                vertical &&
+                                    (column.capAt > extent - CAP_LABEL_ROOM
+                                        ? 'top-1'
+                                        : 'bottom-1'),
                             )}
                         >
                             teto

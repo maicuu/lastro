@@ -18,8 +18,10 @@ export default function CreateActivity({ categories }: Props) {
     const [categoryId, setCategoryId] = useState<number | null>(null);
     const [hours, setHours] = useState(0);
     const category = categories.find((c) => c.id === categoryId) ?? null;
+    // a prévia só fala de um número que o envio aceitaria (inteiro de 1 a 500)
+    const validHours = Number.isInteger(hours) && hours >= 1 && hours <= 500;
     const impact =
-        category && hours > 0 ? impactPreview(category, hours) : null;
+        category && validHours ? impactPreview(category, hours) : null;
 
     return (
         <>
@@ -55,8 +57,19 @@ export default function CreateActivity({ categories }: Props) {
                                         minLength={3}
                                         maxLength={150}
                                         placeholder="Ex.: Monitoria de Cálculo I"
+                                        aria-invalid={
+                                            errors.title ? true : undefined
+                                        }
+                                        aria-describedby={
+                                            errors.title
+                                                ? 'title-error'
+                                                : undefined
+                                        }
                                     />
-                                    <InputError message={errors.title} />
+                                    <InputError
+                                        id="title-error"
+                                        message={errors.title}
+                                    />
                                 </div>
 
                                 <div className="grid gap-5 sm:grid-cols-[1fr_140px]">
@@ -69,6 +82,16 @@ export default function CreateActivity({ categories }: Props) {
                                             name="activity_category_id"
                                             required
                                             defaultValue=""
+                                            aria-invalid={
+                                                errors.activity_category_id
+                                                    ? true
+                                                    : undefined
+                                            }
+                                            aria-describedby={
+                                                errors.activity_category_id
+                                                    ? 'category-error'
+                                                    : undefined
+                                            }
                                             onChange={(event) =>
                                                 setCategoryId(
                                                     Number(event.target.value),
@@ -88,6 +111,7 @@ export default function CreateActivity({ categories }: Props) {
                                             ))}
                                         </NativeSelect>
                                         <InputError
+                                            id="category-error"
                                             message={
                                                 errors.activity_category_id
                                             }
@@ -104,6 +128,14 @@ export default function CreateActivity({ categories }: Props) {
                                             max={500}
                                             inputMode="numeric"
                                             className="tabular-nums"
+                                            aria-invalid={
+                                                errors.hours ? true : undefined
+                                            }
+                                            aria-describedby={
+                                                errors.hours
+                                                    ? 'hours-error'
+                                                    : undefined
+                                            }
                                             onChange={(event) =>
                                                 setHours(
                                                     Number(
@@ -112,7 +144,10 @@ export default function CreateActivity({ categories }: Props) {
                                                 )
                                             }
                                         />
-                                        <InputError message={errors.hours} />
+                                        <InputError
+                                            id="hours-error"
+                                            message={errors.hours}
+                                        />
                                     </div>
                                 </div>
 
@@ -126,8 +161,11 @@ export default function CreateActivity({ categories }: Props) {
                                                 aria-hidden="true"
                                                 className={cn(
                                                     'mt-1 size-3 shrink-0 border border-ink',
+                                                    // o envio entra em análise:
+                                                    // tracejada; hachura só se
+                                                    // algo passar do teto
                                                     impact.wouldExceed === 0
-                                                        ? 'bg-ink'
+                                                        ? 'border-dashed'
                                                         : 'hatch',
                                                 )}
                                             />
@@ -149,7 +187,14 @@ export default function CreateActivity({ categories }: Props) {
                                         type="file"
                                         required
                                         accept=".pdf,.jpg,.jpeg,.png,.webp"
-                                        aria-describedby="proof-hint"
+                                        aria-invalid={
+                                            errors.proof ? true : undefined
+                                        }
+                                        aria-describedby={
+                                            errors.proof
+                                                ? 'proof-hint proof-error'
+                                                : 'proof-hint'
+                                        }
                                     />
                                     <p
                                         id="proof-hint"
@@ -157,7 +202,10 @@ export default function CreateActivity({ categories }: Props) {
                                     >
                                         PDF, JPG, PNG ou WEBP, até 10 MB.
                                     </p>
-                                    <InputError message={errors.proof} />
+                                    <InputError
+                                        id="proof-error"
+                                        message={errors.proof}
+                                    />
                                     {progress && (
                                         <progress
                                             value={progress.percentage}

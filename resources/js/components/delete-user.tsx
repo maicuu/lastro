@@ -26,24 +26,24 @@ export default function DeleteUser() {
                 title="Excluir conta"
                 description="Exclui sua conta e todos os seus dados."
             />
-            <div className="space-y-4 rounded-lg border border-red-100 bg-red-50 p-4 dark:border-red-200/10 dark:bg-red-700/10">
-                <div className="relative space-y-0.5 text-red-600 dark:text-red-100">
-                    <p className="font-medium">Atenção</p>
-                    <p className="text-sm">Esta ação não pode ser desfeita.</p>
-                </div>
+            <div className="space-y-4 border-2 border-ink p-4">
+                <p className="text-sm">
+                    <span className="font-semibold">Atenção:</span> esta ação
+                    não pode ser desfeita.
+                </p>
 
                 <Dialog>
                     <DialogTrigger asChild>
                         <Button
-                            variant="destructive"
+                            variant="outline"
                             data-test="delete-user-button"
                         >
                             Excluir conta
                         </Button>
                     </DialogTrigger>
-                    <DialogContent>
+                    <DialogContent className="bg-paper">
                         <DialogTitle>Excluir sua conta?</DialogTitle>
-                        <DialogDescription>
+                        <DialogDescription className="text-ink-soft">
                             Ao excluir a conta, todos os seus dados são apagados
                             em definitivo. Informe sua senha para confirmar.
                         </DialogDescription>
@@ -80,7 +80,7 @@ export default function DeleteUser() {
                                     <DialogFooter className="gap-2">
                                         <DialogClose asChild>
                                             <Button
-                                                variant="secondary"
+                                                variant="outline"
                                                 onClick={() =>
                                                     resetAndClearErrors()
                                                 }
@@ -89,11 +89,7 @@ export default function DeleteUser() {
                                             </Button>
                                         </DialogClose>
 
-                                        <Button
-                                            variant="destructive"
-                                            disabled={processing}
-                                            asChild
-                                        >
+                                        <Button disabled={processing} asChild>
                                             <button
                                                 type="submit"
                                                 data-test="confirm-delete-user-button"

@@ -4,6 +4,7 @@ use App\Enums\Role;
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Support\Facades\Notification;
+use Inertia\Support\SessionKey;
 
 it('creates a coordinator and sends the set-password link', function () {
     Notification::fake();
@@ -17,12 +18,24 @@ it('creates a coordinator and sends the set-password link', function () {
     Notification::assertSentTo($user, ResetPassword::class);
 });
 
+it('tells the admin where the link went without pointing at server files', function (string $mailer, string $message) {
+    Notification::fake();
+    config(['mail.default' => $mailer]);
+
+    $this->actingAs(User::factory()->admin()->create())->post(route('admin.coordinators.store'), [
+        'name' => 'Helena Duarte', 'email' => 'helena@exemplo.test',
+    ])->assertSessionHas(SessionKey::FLASH_DATA, ['toast' => ['type' => 'success', 'message' => $message]]);
+})->with([
+    'real mailer' => ['smtp', 'Coordenador criado. Enviamos a ele um link para definir a senha.'],
+    'local log mailer' => ['log', 'Coordenador criado. Neste ambiente local, o e-mail com o link para definir a senha fica no log da aplicação.'],
+]);
+
 it('requires a unique email', function () {
     User::factory()->create(['email' => 'helena@exemplo.test']);
 
     $this->actingAs(User::factory()->admin()->create())->post(route('admin.coordinators.store'), [
         'name' => 'Helena Duarte', 'email' => 'helena@exemplo.test',
-    ])->assertSessionHasErrors('email');
+    ])->assertSessionHasErrors(['email' => 'Já existe uma conta com este e-mail.']);
 });
 
 it('is restricted to admins', function () {

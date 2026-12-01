@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { categoryFill } from '@/lib/category-colors';
 import { create, destroy, edit } from '@/routes/coordinator/categories';
@@ -20,9 +21,7 @@ type Props = {
 
 export default function CategoriesIndex({ course, categories }: Props) {
     const remove = (category: Category) => {
-        if (window.confirm(`Excluir a categoria ${category.name}?`)) {
-            router.delete(destroy.url(category.id), { preserveScroll: true });
-        }
+        router.delete(destroy.url(category.id), { preserveScroll: true });
     };
 
     return (
@@ -127,25 +126,53 @@ export default function CategoriesIndex({ course, categories }: Props) {
                                                 variant="outline"
                                                 size="sm"
                                             >
-                                                <Link href={edit(category.id)}>
+                                                <Link
+                                                    href={edit(category.id)}
+                                                    aria-label={`Editar ${category.name}`}
+                                                >
                                                     Editar
                                                 </Link>
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                disabled={
-                                                    category.activitiesCount > 0
-                                                }
-                                                title={
-                                                    category.activitiesCount > 0
-                                                        ? 'Categorias com atividades não podem ser excluídas'
-                                                        : undefined
-                                                }
-                                                onClick={() => remove(category)}
-                                            >
-                                                Excluir
-                                            </Button>
+                                            {category.activitiesCount > 0 ? (
+                                                // continua focável para que o
+                                                // motivo chegue ao leitor de tela
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    aria-disabled
+                                                    aria-label={`Excluir ${category.name}`}
+                                                    aria-describedby={`in-use-${category.id}`}
+                                                    title="Categorias com atividades não podem ser excluídas"
+                                                    className="cursor-not-allowed opacity-50 hover:bg-transparent"
+                                                >
+                                                    Excluir
+                                                    <span
+                                                        id={`in-use-${category.id}`}
+                                                        className="sr-only"
+                                                    >
+                                                        Indisponível: a
+                                                        categoria tem
+                                                        atividades.
+                                                    </span>
+                                                </Button>
+                                            ) : (
+                                                <ConfirmDialog
+                                                    title={`Excluir a categoria ${category.name}?`}
+                                                    description="Ela sai do curso e do fluxograma dos alunos. Não dá para desfazer."
+                                                    confirmLabel="Excluir categoria"
+                                                    onConfirm={() =>
+                                                        remove(category)
+                                                    }
+                                                >
+                                                    <Button
+                                                        variant="ghost"
+                                                        size="sm"
+                                                        aria-label={`Excluir ${category.name}`}
+                                                    >
+                                                        Excluir
+                                                    </Button>
+                                                </ConfirmDialog>
+                                            )}
                                         </span>
                                     </td>
                                 </tr>

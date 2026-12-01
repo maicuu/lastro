@@ -1,5 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityList } from '@/components/activity-list';
 import { ActivityPanel } from '@/components/activity-panel';
 import { FlowChart } from '@/components/flowchart/flow-chart';
@@ -22,13 +22,30 @@ export default function StudentDashboard({
     selectedId,
 }: Props) {
     const isDesktop = useMediaQuery('(min-width: 1024px)');
+    const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     const [categoryFilter, setCategoryFilter] = useState<number | null>(null);
+    const lastTrigger = useRef<HTMLElement | null>(null);
     const selected = activities.find((a) => a.id === selectedId) ?? null;
-    const selectedCategory = progress.categories.find(
-        (c) => c.id === selected?.categoryId,
+    // no desktop o painel nunca abre vazio: sem escolha, mostra o envio mais
+    // recente já visto (a decisão não vista continua acesa até ser aberta)
+    const shown =
+        selected ??
+        (isDesktop
+            ? ([...activities]
+                  .filter((a) => !a.unseen)
+                  .sort((a, b) =>
+                      b.submittedAt.localeCompare(a.submittedAt),
+                  )[0] ?? null)
+            : null);
+    const shownCategory = progress.categories.find(
+        (c) => c.id === shown?.categoryId,
     );
 
     const select = (id: number | null) => {
+        if (id !== null && document.activeElement instanceof HTMLElement) {
+            lastTrigger.current = document.activeElement;
+        }
+
         router.get(
             dashboard.url({ query: id === null ? {} : { atividade: id } }),
             {},
@@ -55,11 +72,28 @@ export default function StudentDashboard({
         }
     }, [selected?.id, selected?.unseen]);
 
+    const filterBy = (id: number) => {
+        const next = categoryFilter === id ? null : id;
+        setCategoryFilter(next);
+
+        if (next !== null) {
+            document.getElementById('activity-list')?.scrollIntoView({
+                behavior: reducedMotion ? 'auto' : 'smooth',
+                block: 'start',
+            });
+        }
+    };
+
     const panel = (
         <ActivityPanel
-            activity={selected}
-            category={selectedCategory}
+            activity={shown}
+            category={shownCategory}
             canWithdraw
+            placeholder={
+                activities.length === 0
+                    ? 'Nenhuma atividade enviada ainda. Use “Enviar atividade” e o comprovante aparece aqui.'
+                    : undefined
+            }
         />
     );
 
@@ -93,9 +127,10 @@ export default function StudentDashboard({
                     <FlowChart
                         progress={progress}
                         activities={activities}
-                        selectedId={selectedId}
+                        selectedId={shown?.id ?? null}
                         onSelect={select}
-                        onSelectCategory={setCategoryFilter}
+                        onSelectCategory={filterBy}
+                        filterCategoryId={categoryFilter}
                     />
                     {isDesktop && (
                         <div className="lg:sticky lg:top-6 lg:self-start">
@@ -106,7 +141,7 @@ export default function StudentDashboard({
                 <ActivityList
                     activities={activities}
                     categories={progress.categories}
-                    selectedId={selectedId}
+                    selectedId={shown?.id ?? null}
                     onSelect={select}
                     filter={categoryFilter}
                     onClearFilter={() => setCategoryFilter(null)}
@@ -120,6 +155,18 @@ export default function StudentDashboard({
                     <SheetContent
                         side="bottom"
                         className="max-h-[85svh] overflow-y-auto bg-paper p-0"
+                        aria-describedby={undefined}
+                        onOpenAutoFocus={(event) => {
+                            // o foco começa no próprio painel, não no PDF: com
+                            // ele no iframe, Esc não fecha o painel
+                            event.preventDefault();
+                            (event.currentTarget as HTMLElement).focus();
+                        }}
+                        onCloseAutoFocus={(event) => {
+                            // devolve o foco à caixa ou à linha que abriu
+                            event.preventDefault();
+                            lastTrigger.current?.focus({ preventScroll: true });
+                        }}
                     >
                         <SheetTitle className="sr-only">
                             {selected?.title ?? 'Atividade'}

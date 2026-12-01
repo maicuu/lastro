@@ -14,6 +14,7 @@ type Props = {
     selectedId?: number | null;
     onSelect?: (id: number) => void;
     onSelectCategory?: (id: number) => void;
+    filterCategoryId?: number | null;
     height?: number;
     decorative?: boolean;
 };
@@ -24,6 +25,7 @@ export function FlowChart({
     selectedId = null,
     onSelect,
     onSelectCategory,
+    filterCategoryId = null,
     height = 560,
     decorative = false,
 }: Props) {
@@ -103,6 +105,7 @@ export function FlowChart({
                             selectedId={selectedId}
                             onSelect={onSelect}
                             onSelectCategory={onSelectCategory}
+                            filtering={filterCategoryId === category.id}
                         />
                     ))}
                 </div>

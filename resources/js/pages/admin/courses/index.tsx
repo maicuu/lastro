@@ -1,4 +1,5 @@
 import { Head, Link, router } from '@inertiajs/react';
+import { ConfirmDialog } from '@/components/confirm-dialog';
 import { Button } from '@/components/ui/button';
 import { create, destroy, edit } from '@/routes/admin/courses';
 
@@ -13,10 +14,13 @@ type CourseRow = {
 
 export default function AdminCourses({ courses }: { courses: CourseRow[] }) {
     const remove = (course: CourseRow) => {
-        if (window.confirm(`Excluir o curso ${course.name}?`)) {
-            router.delete(destroy.url(course.id), { preserveScroll: true });
-        }
+        router.delete(destroy.url(course.id), { preserveScroll: true });
     };
+
+    const consequence = (course: CourseRow) =>
+        course.categoriesCount === 0
+            ? 'Não dá para desfazer.'
+            : `${course.categoriesCount === 1 ? 'A categoria do curso, com seu teto, também é excluída' : `As ${course.categoriesCount} categorias do curso, com seus tetos, também são excluídas`}. Não dá para desfazer.`;
 
     return (
         <>
@@ -118,17 +122,29 @@ export default function AdminCourses({ courses }: { courses: CourseRow[] }) {
                                                 variant="outline"
                                                 size="sm"
                                             >
-                                                <Link href={edit(course.id)}>
+                                                <Link
+                                                    href={edit(course.id)}
+                                                    aria-label={`Editar ${course.name}`}
+                                                >
                                                     Editar
                                                 </Link>
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="sm"
-                                                onClick={() => remove(course)}
+                                            <ConfirmDialog
+                                                title={`Excluir o curso ${course.name}?`}
+                                                description={consequence(
+                                                    course,
+                                                )}
+                                                confirmLabel="Excluir curso"
+                                                onConfirm={() => remove(course)}
                                             >
-                                                Excluir
-                                            </Button>
+                                                <Button
+                                                    variant="ghost"
+                                                    size="sm"
+                                                    aria-label={`Excluir ${course.name}`}
+                                                >
+                                                    Excluir
+                                                </Button>
+                                            </ConfirmDialog>
                                         </span>
                                     </td>
                                 </tr>

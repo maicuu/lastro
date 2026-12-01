@@ -37,7 +37,9 @@ final class CoordinatorController extends Controller
         $create->handle($request->string('name')->trim()->toString(), $request->string('email')->toString());
         Inertia::flash('toast', [
             'type' => 'success',
-            'message' => 'Coordenador criado. O link para definir a senha foi enviado (em ambiente local, veja storage/logs/laravel.log).',
+            'message' => config('mail.default') === 'log'
+                ? 'Coordenador criado. Neste ambiente local, o e-mail com o link para definir a senha fica no log da aplicação.'
+                : 'Coordenador criado. Enviamos a ele um link para definir a senha.',
         ]);
 
         return to_route('admin.coordinators.index');

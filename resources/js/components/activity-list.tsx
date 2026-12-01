@@ -9,8 +9,8 @@ type Props = {
     categories: CategoryProgress[];
     selectedId: number | null;
     onSelect: (id: number) => void;
-    filter: number | null;
-    onClearFilter: () => void;
+    filter?: number | null;
+    onClearFilter?: () => void;
     emptyMessage?: string;
 };
 
@@ -19,7 +19,7 @@ export function ActivityList({
     categories,
     selectedId,
     onSelect,
-    filter,
+    filter = null,
     onClearFilter,
     emptyMessage = 'Nenhuma atividade ainda. Envie a primeira e acompanhe aqui.',
 }: Props) {
@@ -30,7 +30,11 @@ export function ActivityList({
         .sort((a, b) => b.submittedAt.localeCompare(a.submittedAt));
 
     return (
-        <section aria-labelledby="list-title" className="mt-12">
+        <section
+            id="activity-list"
+            aria-labelledby="list-title"
+            className="mt-12 scroll-mt-6"
+        >
             <div className="flex items-baseline justify-between gap-4 border-b-2 border-ink pb-2">
                 <h2
                     id="list-title"
@@ -38,7 +42,7 @@ export function ActivityList({
                 >
                     Atividades{filtered ? ` · ${filtered.name}` : ''}
                 </h2>
-                {filtered && (
+                {filtered && onClearFilter && (
                     <button
                         type="button"
                         onClick={onClearFilter}
@@ -49,7 +53,11 @@ export function ActivityList({
                 )}
             </div>
             {rows.length === 0 ? (
-                <p className="py-6 text-sm text-ink-soft">{emptyMessage}</p>
+                <p className="py-6 text-sm text-ink-soft">
+                    {filtered && activities.length > 0
+                        ? `Nenhuma atividade em ${filtered.name} por enquanto.`
+                        : emptyMessage}
+                </p>
             ) : (
                 <ul className="divide-y divide-rule">
                     {rows.map((a) => {

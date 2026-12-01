@@ -1,5 +1,5 @@
 import { Form, Link, router } from '@inertiajs/react';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { CategoryColumn } from '@/components/flowchart/category-column';
 import InputError from '@/components/input-error';
 import { StatusMark } from '@/components/status-mark';
@@ -50,8 +50,19 @@ export function ReviewRail({
     const [rejecting, setRejecting] = useState(false);
     const [helpOpen, setHelpOpen] = useState(false);
     const reasonRef = useRef<HTMLTextAreaElement>(null);
+    const rejectButtonRef = useRef<HTMLButtonElement>(null);
+    const approveTimer = useRef<number | null>(null);
     const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
     const pending = activity.status === 'pending';
+
+    useEffect(
+        () => () => {
+            if (approveTimer.current !== null) {
+                window.clearTimeout(approveTimer.current);
+            }
+        },
+        [],
+    );
 
     const approve = () => {
         if (!pending || settling) {
@@ -59,13 +70,15 @@ export function ReviewRail({
         }
 
         setSettling(true);
-        window.setTimeout(
-            () =>
+        approveTimer.current = window.setTimeout(
+            () => {
+                approveTimer.current = null;
                 router.post(
                     approveRoute.url(activity.id),
                     {},
                     { onFinish: () => setSettling(false) },
-                ),
+                );
+            },
             reducedMotion ? 0 : 260,
         );
     };
@@ -79,21 +92,31 @@ export function ReviewRail({
         requestAnimationFrame(() => reasonRef.current?.focus());
     };
 
+    const cancelReject = () => {
+        setRejecting(false);
+        requestAnimationFrame(() => rejectButtonRef.current?.focus());
+    };
+
     const go = (id: number | null) => {
         if (id !== null) {
             router.visit(show.url(id));
         }
     };
 
-    // com a ajuda aberta nenhum atalho age; com o motivo aberto, V não valida
+    // com a ajuda aberta nenhum atalho age; com o motivo aberto, V, J e K
+    // ficam desligados (navegar descartaria o motivo digitado)
     useHotkeys(
         helpOpen
             ? {}
             : {
-                  ...(rejecting ? {} : { v: approve }),
+                  ...(rejecting
+                      ? {}
+                      : {
+                            v: approve,
+                            j: () => go(queue.nextId),
+                            k: () => go(queue.previousId),
+                        }),
                   r: startReject,
-                  j: () => go(queue.nextId),
-                  k: () => go(queue.previousId),
                   '?': () => setHelpOpen(true),
               },
     );
@@ -112,7 +135,7 @@ export function ReviewRail({
     return (
         <aside
             aria-label="Decisão"
-            className="flex flex-col overflow-y-auto border-ink bg-paper lg:border-l-2"
+            className="flex flex-col border-ink bg-paper lg:overflow-y-auto lg:border-l-2"
         >
             <div className="flex items-center justify-between gap-2 border-b border-rule px-5 py-3">
                 <Link
@@ -187,7 +210,8 @@ export function ReviewRail({
                 )}
             </div>
 
-            <div className="mt-auto border-t-2 border-ink px-5 py-5">
+            {/* a decisão fica sempre à vista, também no celular */}
+            <div className="sticky bottom-0 mt-auto border-t-2 border-ink bg-paper px-5 py-5">
                 {!pending && (
                     <p className="text-sm">
                         Decisão registrada:{' '}
@@ -211,6 +235,7 @@ export function ReviewRail({
                             </kbd>
                         </Button>
                         <Button
+                            ref={rejectButtonRef}
                             className="h-11"
                             variant="outline"
                             onClick={startReject}
@@ -241,7 +266,14 @@ export function ReviewRail({
                                     minLength={10}
                                     maxLength={500}
                                     rows={3}
-                                    aria-describedby="reason-hint"
+                                    aria-invalid={
+                                        errors.reason ? true : undefined
+                                    }
+                                    aria-describedby={
+                                        errors.reason
+                                            ? 'reason-hint reason-error'
+                                            : 'reason-hint'
+                                    }
                                     className="w-full border border-input bg-transparent p-2 text-sm"
                                 />
                                 <p
@@ -251,19 +283,18 @@ export function ReviewRail({
                                     O aluno verá este texto. Diga o que
                                     corrigir.
                                 </p>
-                                <InputError message={errors.reason} />
+                                <InputError
+                                    id="reason-error"
+                                    message={errors.reason}
+                                />
                                 <div className="flex gap-2">
-                                    <Button
-                                        type="submit"
-                                        variant="destructive"
-                                        disabled={processing}
-                                    >
+                                    <Button type="submit" disabled={processing}>
                                         Rejeitar
                                     </Button>
                                     <Button
                                         type="button"
                                         variant="ghost"
-                                        onClick={() => setRejecting(false)}
+                                        onClick={cancelReject}
                                     >
                                         Cancelar
                                     </Button>
@@ -282,7 +313,10 @@ export function ReviewRail({
             </div>
 
             <Dialog open={helpOpen} onOpenChange={setHelpOpen}>
-                <DialogContent className="bg-paper">
+                <DialogContent
+                    className="bg-paper"
+                    aria-describedby={undefined}
+                >
                     <DialogTitle>Atalhos da revisão</DialogTitle>
                     <dl className="grid grid-cols-[3rem_1fr] gap-y-2 text-sm">
                         <dt>
@@ -296,7 +330,9 @@ export function ReviewRail({
                         <dt>
                             <kbd>J</kbd>
                         </dt>
-                        <dd>Próxima da fila</dd>
+                        <dd>
+                            Próxima da fila (depois da última, volta à primeira)
+                        </dd>
                         <dt>
                             <kbd>K</kbd>
                         </dt>
@@ -306,6 +342,10 @@ export function ReviewRail({
                         </dt>
                         <dd>Mostrar esta ajuda</dd>
                     </dl>
+                    <p className="text-sm text-ink-soft">
+                        Com o campo do motivo aberto, V, J e K ficam desligados
+                        até você enviar a rejeição ou cancelar.
+                    </p>
                 </DialogContent>
             </Dialog>
         </aside>

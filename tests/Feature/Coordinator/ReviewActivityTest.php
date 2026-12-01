@@ -3,6 +3,7 @@
 use App\Enums\ActivityStatus;
 use App\Models\Activity;
 use App\Models\ActivityCategory;
+use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -80,6 +81,20 @@ it('returns to the queue page when nothing is left', function () {
     $this->second->delete();
 
     $this->actingAs($this->coordinator)->post(route('coordinator.review.approve', $this->first))
+        ->assertRedirect(route('coordinator.dashboard'));
+});
+
+it('sends the coordinator back to the queue when the activity was withdrawn', function () {
+    $withdrawn = $this->first->id;
+    $this->first->delete();
+    $toast = ['toast' => ['type' => 'info', 'message' => 'Esta atividade não está mais na fila: o aluno retirou o envio.']];
+
+    $this->actingAs($this->coordinator)->get(route('coordinator.review.show', $withdrawn))
+        ->assertRedirect(route('coordinator.dashboard'))
+        ->assertSessionHas(SessionKey::FLASH_DATA, $toast);
+    $this->actingAs($this->coordinator)->post(route('coordinator.review.approve', $withdrawn))
+        ->assertRedirect(route('coordinator.dashboard'));
+    $this->actingAs($this->coordinator)->post(route('coordinator.review.reject', $withdrawn), ['reason' => 'O certificado está ilegível.'])
         ->assertRedirect(route('coordinator.dashboard'));
 });
 

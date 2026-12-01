@@ -64,7 +64,7 @@ export default function StudentsIndex({ search, students }: Props) {
                             <li key={s.id}>
                                 <Link
                                     href={show(s.id)}
-                                    className="-mx-2 grid grid-cols-1 gap-2 px-2 py-4 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:grid-cols-[1fr_minmax(240px,2fr)_120px] sm:items-center sm:gap-6"
+                                    className="grid grid-cols-1 gap-2 px-2 py-4 hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:grid-cols-[1fr_minmax(240px,2fr)_120px] sm:items-center sm:gap-6"
                                 >
                                     <span>
                                         <span className="block font-medium">

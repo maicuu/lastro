@@ -35,12 +35,12 @@ export default function AuthLastroLayout({
                             decorative
                         />
                     </div>
-                    <p className="mt-4 text-xs tracking-[0.14em] text-ink-soft uppercase condensed">
+                    <p className="mt-4 max-w-[65ch] text-sm text-ink-soft condensed">
                         Exemplo ilustrativo · 142 de 200 h integralizadas · 12 h
                         acima do teto em Extensão
                     </p>
                 </div>
-                <p className="text-xs tracking-[0.14em] text-ink-soft uppercase condensed">
+                <p className="max-w-[65ch] text-sm text-ink-soft condensed">
                     {institution} · instituição fictícia de demonstração
                 </p>
             </aside>

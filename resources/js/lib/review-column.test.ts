@@ -87,6 +87,15 @@ describe('reviewColumn', () => {
         expect(boxAfter.size).toBe(boxBefore.size);
     });
 
+    it('keeps an already decided activity where it sits in the student column', () => {
+        const decided = reviewColumn(activities, 1, false);
+
+        expect(decided.map((a) => a.id)).toEqual([1, 2, 3, 4, 5]);
+        expect(place(decided).boxes.map((b) => b.id)).toEqual(
+            place(activities).boxes.map((b) => b.id),
+        );
+    });
+
     it('lights only the box under review', () => {
         expect(reviewColumn(activities, 4, false).every((a) => !a.unseen)).toBe(
             true,

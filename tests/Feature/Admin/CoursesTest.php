@@ -33,6 +33,14 @@ it('does not give a second course to the same coordinator', function () {
     ])->assertSessionHasErrors('coordinator_id');
 });
 
+it('explains a duplicated course name', function () {
+    makeCourse()->update(['name' => 'Pedagogia']);
+
+    $this->actingAs($this->admin)->post(route('admin.courses.store'), [
+        'name' => 'Pedagogia', 'required_hours' => 180,
+    ])->assertSessionHasErrors(['name' => 'Já existe um curso com este nome.']);
+});
+
 it('refuses a student as coordinator', function () {
     $this->actingAs($this->admin)->post(route('admin.courses.store'), [
         'name' => 'Pedagogia', 'required_hours' => 180, 'coordinator_id' => approvedStudent()->id,

@@ -33,7 +33,7 @@ final class CourseRequest extends FormRequest
      */
     public function attributes(): array
     {
-        return ['name' => 'nome', 'required_hours' => 'carga horária exigida', 'coordinator_id' => 'coordenador'];
+        return ['name' => 'nome', 'required_hours' => 'carga horária exigida', 'coordinator_id' => 'coordenação'];
     }
 
     /**
@@ -41,7 +41,10 @@ final class CourseRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['coordinator_id.unique' => 'Este coordenador já coordena outro curso.'];
+        return [
+            'name.unique' => 'Já existe um curso com este nome.',
+            'coordinator_id.unique' => 'Este coordenador já coordena outro curso.',
+        ];
     }
 
     /**

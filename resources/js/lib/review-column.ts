@@ -5,6 +5,7 @@ import type { ActivityItem } from '@/types';
  * outras pendentes. Assim a hachura da caixa em revisão é o que ficaria acima
  * do teto se ela fosse validada (como no impacto), e ao assentar ela vira a
  * última validada sem sair do lugar. Só a caixa em revisão fica acesa.
+ * Atividade já decidida (aberta por link) fica onde está na coluna do aluno.
  */
 export function reviewColumn(
     activities: ActivityItem[],
@@ -19,6 +20,14 @@ export function reviewColumn(
                 ? ('approved' as const)
                 : activity.status,
     }));
+    const decided = activities.some(
+        (a) => a.id === reviewedId && a.status !== 'pending',
+    );
+
+    if (decided) {
+        return marked;
+    }
+
     const reviewed = marked.filter((a) => a.id === reviewedId);
     const others = marked.filter((a) => a.id !== reviewedId);
 
