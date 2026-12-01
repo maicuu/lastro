@@ -6,6 +6,8 @@ import type { ActivityItem, CategoryProgress } from '@/types';
 
 /** px que o rótulo vertical "teto" ocupa acima da linha */
 const CAP_LABEL_ROOM = 36;
+/** px que a caixa em revisão flutua acima da vaga antes de assentar */
+const GHOST_LIFT = 12;
 
 type Props = {
     category: CategoryProgress;
@@ -22,6 +24,10 @@ type Props = {
     onSelectCategory?: (id: number) => void;
     /** esta categoria é o filtro atual da lista de atividades */
     filtering?: boolean;
+    /** caixa em revisão, desenhada flutuando acima da vaga */
+    settleId?: number | null;
+    /** a caixa em revisão já desceu e encheu */
+    settled?: boolean;
 };
 
 export function CategoryColumn({
@@ -35,8 +41,18 @@ export function CategoryColumn({
     onSelect,
     onSelectCategory,
     filtering = false,
+    settleId = null,
+    settled = false,
 }: Props) {
     const vertical = orientation === 'vertical';
+    const ghost =
+        settleId === null
+            ? null
+            : (column.boxes.find((box) => box.id === settleId) ?? null);
+    // a caixa em revisão e as que estão acima dela sobem juntas: a vaga
+    // aparece como um vão logo acima das validadas
+    const liftOf = (offset: number) =>
+        ghost && !settled && offset >= ghost.offset ? GHOST_LIFT : 0;
     const summary = [
         `${category.counted} h contam`,
         category.excess > 0 ? `${category.excess} h acima do teto` : null,
@@ -105,6 +121,14 @@ export function CategoryColumn({
                             orientation={orientation}
                             selected={selectedId === box.id}
                             highlighted={highlightedId === box.id}
+                            settle={
+                                box.id === settleId
+                                    ? settled
+                                        ? 'settled'
+                                        : 'ghost'
+                                    : undefined
+                            }
+                            lift={liftOf(box.offset)}
                             onSelect={
                                 onSelect ? () => onSelect(box.id) : undefined
                             }

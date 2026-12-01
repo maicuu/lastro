@@ -117,10 +117,24 @@
 
     html {
         color-scheme: light;
+        scrollbar-color: var(--rule-strong) var(--paper);
+        scrollbar-width: thin;
     }
 
     body {
         @apply bg-background text-foreground;
+    }
+
+    ::selection {
+        background-color: var(--ink);
+        color: var(--paper);
+    }
+
+    input,
+    textarea,
+    select,
+    [contenteditable] {
+        caret-color: var(--ink);
     }
 }
 

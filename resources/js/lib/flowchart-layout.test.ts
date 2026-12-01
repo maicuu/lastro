@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+    boxTitleLines,
     layoutChart,
     placeColumn,
     scaleMax,
@@ -200,5 +201,24 @@ describe('toChartCategories', () => {
         );
 
         expect(result[0].activities.map((a) => a.id)).toEqual([1]);
+    });
+});
+
+describe('boxTitleLines', () => {
+    it('fits as many whole 15 px title lines as the box holds above the hours', () => {
+        // 12 px de respiro, 15 px da linha das horas, 6 px de fios e folga
+        expect(boxTitleLines(32, 'vertical')).toBe(0);
+        expect(boxTitleLines(48, 'vertical')).toBe(1);
+        expect(boxTitleLines(63, 'vertical')).toBe(2);
+        expect(boxTitleLines(78, 'vertical')).toBe(3);
+    });
+
+    it('stops at four lines in tall boxes', () => {
+        expect(boxTitleLines(280, 'vertical')).toBe(4);
+    });
+
+    it('keeps one line in the horizontal (mobile) rows', () => {
+        expect(boxTitleLines(44, 'horizontal')).toBe(1);
+        expect(boxTitleLines(300, 'horizontal')).toBe(1);
     });
 });

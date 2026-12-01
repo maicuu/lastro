@@ -160,13 +160,14 @@ export default function CreateActivity({ categories }: Props) {
                                             <span
                                                 aria-hidden="true"
                                                 className={cn(
-                                                    'mt-1 size-3 shrink-0 border border-ink',
+                                                    'mt-1 h-3 shrink-0 border border-ink',
                                                     // o envio entra em análise:
-                                                    // tracejada; hachura só se
+                                                    // tracejada; hachura (larga,
+                                                    // como na legenda) só se
                                                     // algo passar do teto
                                                     impact.wouldExceed === 0
-                                                        ? 'border-dashed'
-                                                        : 'hatch',
+                                                        ? 'w-3 border-dashed'
+                                                        : 'w-5 hatch',
                                                 )}
                                             />
                                             <p>

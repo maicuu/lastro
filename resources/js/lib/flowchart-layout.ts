@@ -130,3 +130,19 @@ export function toChartCategories(
             })),
     }));
 }
+
+/**
+ * Linhas de título (12 px, entrelinha de 15 px) que cabem inteiras numa caixa
+ * acima da linha das horas: 12 px de respiro, 15 px das horas e 6 px de fios e
+ * folga. No máximo 4; nas faixas horizontais do celular, sempre uma.
+ */
+export function boxTitleLines(
+    size: number,
+    orientation: 'vertical' | 'horizontal',
+): number {
+    if (orientation === 'horizontal') {
+        return 1;
+    }
+
+    return Math.min(4, Math.max(0, Math.floor((size - 12 - 15 - 6) / 15)));
+}

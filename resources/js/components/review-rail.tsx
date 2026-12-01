@@ -1,5 +1,6 @@
 import { Form, Link, router } from '@inertiajs/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { SETTLE_MS } from '@/components/flowchart/activity-box';
 import { CategoryColumn } from '@/components/flowchart/category-column';
 import InputError from '@/components/input-error';
 import { StatusMark } from '@/components/status-mark';
@@ -36,6 +37,8 @@ export type ReviewProps = {
 };
 
 const MINI_HEIGHT = 220;
+/** quanto a caixa assentada fica à vista antes de seguir para a próxima */
+const SETTLE_HOLD_MS = 180;
 
 export function ReviewRail({
     activity,
@@ -79,7 +82,7 @@ export function ReviewRail({
                     { onFinish: () => setSettling(false) },
                 );
             },
-            reducedMotion ? 0 : 260,
+            reducedMotion ? 0 : SETTLE_MS + SETTLE_HOLD_MS,
         );
     };
 
@@ -180,13 +183,18 @@ export function ReviewRail({
                     </p>
                 </div>
                 <div>
-                    <StatusMark status={activity.status} />
-                    <h1 className="mt-1 text-xl leading-snug font-semibold">
+                    <h1 className="text-xl leading-snug font-semibold">
                         {activity.title}
                     </h1>
-                    <p className="text-sm text-ink-soft condensed tabular-nums">
-                        {activity.hours} h · enviada em{' '}
-                        {formatDate(activity.submittedAt)}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft condensed tabular-nums">
+                        <StatusMark
+                            status={settling ? 'approved' : activity.status}
+                            className="text-ink"
+                        />
+                        <span>
+                            {activity.hours} h · enviada em{' '}
+                            {formatDate(activity.submittedAt)}
+                        </span>
                     </p>
                 </div>
                 {category && mini && (
@@ -200,6 +208,8 @@ export function ReviewRail({
                                 new Map(columnActivities.map((a) => [a.id, a]))
                             }
                             highlightedId={activity.id}
+                            settleId={pending ? activity.id : null}
+                            settled={settling}
                         />
                         {impact && (
                             <p className="border-l-2 border-ink pl-3 text-sm">

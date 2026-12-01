@@ -10,16 +10,51 @@ use App\Models\Course;
 use App\Models\Enrollment;
 use App\Models\User;
 use App\Support\DemoProofs;
+use Carbon\CarbonInterface;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 
 final class DemoSeeder extends Seeder
 {
-    private const TITLES = [
-        'Monitoria', 'Minicurso', 'Palestra', 'Projeto de extensão', 'Semana acadêmica',
-        'Visita técnica', 'Voluntariado', 'Artigo em evento', 'Maratona de programação', 'Curso online',
+    /**
+     * Títulos plausíveis por categoria, com a carga horária típica de cada um.
+     *
+     * @var array<string, list<array{0: string, 1: int}>>
+     */
+    private const POOLS = [
+        'Ensino' => [
+            ['Monitoria de Cálculo I', 40], ['Curso online de Python', 20], ['Minicurso de Excel avançado', 8],
+            ['Monitoria de Estatística', 30], ['Curso de inglês instrumental', 30], ['Minicurso de oratória', 6],
+            ['Disciplina optativa de Libras', 30], ['Tutoria de calouros', 12],
+        ],
+        'Pesquisa' => [
+            ['Iniciação científica: relatório final', 30], ['Pôster na mostra científica', 8],
+            ['Grupo de estudos em ciência de dados', 16], ['Artigo no Congresso de Iniciação Científica', 20],
+            ['Resumo expandido em evento regional', 10], ['Revisão sistemática orientada', 20],
+        ],
+        'Extensão' => [
+            ['Oficina de robótica em escola municipal', 20], ['Informática para a terceira idade', 30],
+            ['Mutirão de manutenção de computadores', 12], ['Feira de ciências em escola estadual', 8],
+            ['Consultoria para microempreendedores', 30], ['Projeto de educação financeira', 16],
+        ],
+        'Cultura e Esporte' => [
+            ['Maratona de programação regional', 12], ['Torneio universitário de xadrez', 8],
+            ['Hackathon de dados abertos', 16], ['Coral da faculdade', 20],
+            ['Jogos universitários: futsal', 16], ['Mostra de cinema da semana cultural', 4],
+        ],
+        'Representação Estudantil' => [
+            ['Representante de turma', 10], ['Gestão do centro acadêmico', 20],
+            ['Representação discente no colegiado', 10], ['Comissão da semana acadêmica', 12],
+        ],
+        'Visitas Técnicas' => [
+            ['Visita técnica a montadora de veículos', 8], ['Visita técnica a usina de reciclagem', 6],
+            ['Visita técnica ao porto', 8], ['Visita técnica a fábrica de alimentos', 6],
+        ],
     ];
+
+    /** @var array<string, int> próxima posição de cada lista (por aluno), para ele não repetir títulos */
+    private array $cursor = [];
 
     public function __construct(private readonly DemoProofs $proofs) {}
 
@@ -79,7 +114,7 @@ final class DemoSeeder extends Seeder
         $this->activity($ana, $c['Extensão'], 'Mutirão de inclusão digital', 32, ActivityStatus::Approved, 90);
         $this->activity(
             $ana, $c['Ensino'], 'Certificado de curso de inglês', 20, ActivityStatus::Rejected, 30,
-            reason: 'O certificado não informa a carga horária. Envie a versão com horas.',
+            reason: 'Comprovante sem assinatura da instituição emissora. Envie a versão assinada.',
             seen: false,
         );
         $this->activity($ana, $c['Ensino'], 'Palestra: segurança em APIs', 4, ActivityStatus::Pending, 5);
@@ -95,13 +130,17 @@ final class DemoSeeder extends Seeder
             // firstName + lastName evita os tratamentos ("Sra.") e sufixos ("Jr.") que name() sorteia no pt_BR.
             $student = User::factory()->student()->create(['name' => fake()->firstName().' '.fake()->lastName()]);
             $this->enroll($student, $course, sprintf('2025%07d', $course->id * 100 + $i));
+            $this->cursor = [];
 
             if ($i === $completedIndex) {
                 foreach ($categories as $category) {
                     $cap = $category->max_hours ?? 40;
 
-                    for ($filled = 0; $filled < $cap; $filled += 20) {
-                        $this->activity($student, $category, $this->title($filled), min(20, $cap - $filled), ActivityStatus::Approved, 400 - $filled);
+                    for ($filled = 0, $daysAgo = 400; $filled < $cap; $daysAgo -= 25) {
+                        [$title, $hours] = $this->next($category);
+                        $hours = min($hours, $cap - $filled);
+                        $this->activity($student, $category, $title, $hours, ActivityStatus::Approved, $daysAgo);
+                        $filled += $hours;
                     }
                 }
 
@@ -110,15 +149,15 @@ final class DemoSeeder extends Seeder
 
             $target = fake()->numberBetween(20, (int) ($course->required_hours * 0.8));
 
-            for ($total = 0, $n = 0; $total < $target; $n++) {
+            for ($total = 0; $total < $target;) {
                 /** @var ActivityCategory $category */
                 $category = fake()->randomElement(array_values($categories));
-                $hours = (int) fake()->randomElement([4, 8, 10, 12, 16, 20, 30]);
+                [$title, $hours] = $this->next($category);
                 /** @var ActivityStatus $status */
                 $status = fake()->randomElement([ActivityStatus::Approved, ActivityStatus::Approved, ActivityStatus::Approved, ActivityStatus::Pending, ActivityStatus::Rejected]);
 
                 $this->activity(
-                    $student, $category, $this->title($n), $hours, $status, fake()->numberBetween(3, 400),
+                    $student, $category, $title, $hours, $status, fake()->numberBetween(3, 400),
                     reason: $status === ActivityStatus::Rejected ? 'Comprovante sem assinatura da instituição emissora.' : null,
                 );
                 $total += $hours;
@@ -126,9 +165,32 @@ final class DemoSeeder extends Seeder
         }
     }
 
-    private function title(int $seed): string
+    /**
+     * O próximo título (e sua carga) da lista da categoria, em rodízio.
+     *
+     * @return array{0: string, 1: int}
+     */
+    private function next(ActivityCategory $category): array
     {
-        return self::TITLES[$seed % count(self::TITLES)].' '.fake()->numberBetween(1, 9);
+        $pool = self::POOLS[$category->name] ?? self::POOLS['Ensino'];
+        $position = $this->cursor[$category->name] ?? fake()->numberBetween(0, count($pool) - 1);
+        $this->cursor[$category->name] = $position + 1;
+
+        return $pool[$position % count($pool)];
+    }
+
+    /**
+     * Envios caem dentro do semestre letivo: janeiro, fevereiro, julho e a
+     * segunda quinzena de dezembro recuam 45 dias (quantas vezes for preciso),
+     * o que espalha as datas em vez de empilhá-las na última semana de aulas.
+     */
+    private function inSemester(CarbonInterface $date): CarbonInterface
+    {
+        while (in_array($date->month, [1, 2, 7], true) || ($date->month === 12 && $date->day > 15)) {
+            $date = $date->subDays(45);
+        }
+
+        return $date;
     }
 
     private function enroll(User $student, Course $course, string $registration): void
@@ -170,7 +232,7 @@ final class DemoSeeder extends Seeder
         bool $png = false,
     ): Activity {
         $proof = $png ? $this->proofs->png($student, $title, $hours) : $this->proofs->pdf($student, $title, $hours);
-        $submitted = now()->subDays($daysAgo);
+        $submitted = $this->inSemester(now()->subDays($daysAgo));
         $decided = $status === ActivityStatus::Pending ? null : $submitted->addDays(3);
 
         return Activity::forceCreate([

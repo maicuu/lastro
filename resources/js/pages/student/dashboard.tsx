@@ -6,6 +6,7 @@ import { FlowChart } from '@/components/flowchart/flow-chart';
 import { ProgressStrip } from '@/components/progress-strip';
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { useMediaQuery } from '@/hooks/use-media-query';
+import { defaultActivity } from '@/lib/default-activity';
 import { dashboard, report } from '@/routes/student';
 import { create, seen } from '@/routes/student/activities';
 import type { ActivityItem, StudentProgress } from '@/types';
@@ -26,17 +27,10 @@ export default function StudentDashboard({
     const [categoryFilter, setCategoryFilter] = useState<number | null>(null);
     const lastTrigger = useRef<HTMLElement | null>(null);
     const selected = activities.find((a) => a.id === selectedId) ?? null;
-    // no desktop o painel nunca abre vazio: sem escolha, mostra o envio mais
-    // recente já visto (a decisão não vista continua acesa até ser aberta)
-    const shown =
-        selected ??
-        (isDesktop
-            ? ([...activities]
-                  .filter((a) => !a.unseen)
-                  .sort((a, b) =>
-                      b.submittedAt.localeCompare(a.submittedAt),
-                  )[0] ?? null)
-            : null);
+    // no desktop o painel nunca abre vazio: sem escolha, mostra a decisão nova
+    // (ou o envio mais recente). Só abrir de fato (clique ou ?atividade=)
+    // marca a decisão como vista
+    const shown = selected ?? (isDesktop ? defaultActivity(activities) : null);
     const shownCategory = progress.categories.find(
         (c) => c.id === shown?.categoryId,
     );

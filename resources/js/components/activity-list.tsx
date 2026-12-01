@@ -72,8 +72,12 @@ export function ActivityList({
                                         selectedId === a.id ? 'true' : undefined
                                     }
                                     className={cn(
-                                        'grid w-full grid-cols-[12px_1fr_auto] items-center gap-x-3 gap-y-1 py-3 text-left hover:bg-muted sm:grid-cols-[12px_1fr_80px_150px]',
+                                        'grid w-full grid-cols-[12px_1fr_auto] items-center gap-x-3 gap-y-1 px-2 py-3 text-left hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ink sm:grid-cols-[12px_1fr_80px_150px]',
                                         selectedId === a.id && 'bg-muted',
+                                        // decisão não vista: contorno aceso
+                                        // de 2 px, como na caixa
+                                        a.unseen &&
+                                            'shadow-[inset_0_0_0_2px_var(--ink)]',
                                     )}
                                 >
                                     <span

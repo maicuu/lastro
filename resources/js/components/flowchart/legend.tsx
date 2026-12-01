@@ -23,7 +23,7 @@ export function FlowChartLegend() {
             <li className={item}>
                 <span
                     aria-hidden
-                    className="block size-3 border border-ink hatch"
+                    className="block h-3 w-5 border border-ink hatch"
                 />
                 Acima do teto
             </li>

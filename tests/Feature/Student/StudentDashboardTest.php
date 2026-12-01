@@ -45,3 +45,13 @@ it('counts unseen decisions in the header badge', function () {
     $this->actingAs($this->student)->get(route('student.dashboard'))
         ->assertInertia(fn (Assert $page) => $page->where('badges.unseenDecisions', 1)->where('activities.0.unseen', true));
 });
+
+it('keeps a new decision unseen while the panel only shows it by default', function () {
+    $activity = Activity::factory()->rejected()->for($this->student, 'student')->for($this->category, 'category')->create(['decision_seen_at' => null]);
+
+    // o painel abre nela sem ?atividade=; só o PATCH do clique a marca como vista
+    $this->actingAs($this->student)->get(route('student.dashboard'))
+        ->assertInertia(fn (Assert $page) => $page->where('selectedId', null)->where('activities.0.unseen', true));
+
+    expect($activity->fresh()->decision_seen_at)->toBeNull();
+});

@@ -28,4 +28,11 @@ it('seeds the demo world described in the spec', function () {
         ->and(User::where('role', Role::Student)->count())->toBe(15);
 
     Storage::disk('local')->assertExists(Activity::firstOrFail()->proof_path);
+
+    // títulos plausíveis, não "Minicurso 3"; e o motivo da rejeição da Ana é algo que o comprovante sintético de fato não tem
+    expect(Activity::pluck('title')->filter(fn (string $title) => preg_match('/ \d+$/', $title) === 1))->toBeEmpty()
+        ->and($ana->activities()->where('status', 'rejected')->value('rejection_reason'))->not->toContain('carga horária');
+
+    // ninguém envia nas férias (janeiro, fevereiro, julho, fim de dezembro)
+    expect(Activity::pluck('created_at')->filter(fn ($date) => in_array($date->month, [1, 2, 7], true) || ($date->month === 12 && $date->day > 15)))->toBeEmpty();
 });

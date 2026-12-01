@@ -26,7 +26,9 @@ export function StatusMark({
                 className={cn('relative inline-block size-3 shrink-0', {
                     'bg-ink': status === 'approved',
                     'border border-dashed border-ink': status === 'pending',
-                    'border border-ink after:absolute after:top-1/2 after:-left-0.5 after:h-px after:w-[calc(100%+4px)] after:-rotate-45 after:bg-ink':
+                    // quadrado vazado riscado na horizontal, passando das
+                    // bordas, como o título riscado (a diagonal é da hachura)
+                    'border border-ink after:absolute after:top-1/2 after:-left-[3px] after:h-px after:w-[calc(100%+6px)] after:-translate-y-1/2 after:bg-ink':
                         status === 'rejected',
                 })}
             />

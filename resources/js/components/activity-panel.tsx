@@ -4,6 +4,7 @@ import { ProofViewer } from '@/components/proof-viewer';
 import { StatusMark } from '@/components/status-mark';
 import { Button } from '@/components/ui/button';
 import { formatDate } from '@/lib/format';
+import { cn } from '@/lib/utils';
 import { destroy } from '@/routes/student/activities';
 import type { ActivityItem, CategoryProgress } from '@/types';
 
@@ -36,19 +37,31 @@ export function ActivityPanel({
     return (
         <aside
             aria-labelledby="activity-title"
-            className="flex flex-col border-2 border-ink bg-paper"
+            className={cn(
+                'flex flex-col border-2 border-ink bg-paper',
+                // decisão ainda não vista: o mesmo contorno aceso das caixas
+                activity.unseen &&
+                    'shadow-[0_0_0_2px_var(--paper),0_0_0_4px_var(--ink)]',
+            )}
         >
             <header className="space-y-2 border-b border-ink p-4">
-                <StatusMark status={activity.status} />
                 <h2
                     id="activity-title"
                     className="text-lg leading-snug font-semibold"
                 >
                     {activity.title}
                 </h2>
-                <p className="text-sm text-ink-soft condensed tabular-nums">
-                    {activity.hours} h · {category?.name} · enviada em{' '}
-                    {formatDate(activity.submittedAt)}
+                <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-soft condensed tabular-nums">
+                    <StatusMark status={activity.status} className="text-ink" />
+                    {activity.unseen && (
+                        <span className="bg-ink px-1 text-[11px] font-semibold tracking-wide text-paper uppercase">
+                            Decisão nova
+                        </span>
+                    )}
+                    <span>
+                        {activity.hours} h · {category?.name} · enviada em{' '}
+                        {formatDate(activity.submittedAt)}
+                    </span>
                 </p>
                 {activity.status === 'rejected' && activity.rejectionReason && (
                     <p className="border-l-2 border-ink pl-3 text-sm">
@@ -60,7 +73,7 @@ export function ActivityPanel({
                 )}
             </header>
             <div className="h-80 bg-muted lg:h-[420px]">
-                <ProofViewer proof={activity.proof} />
+                <ProofViewer proof={activity.proof} openLink={false} />
             </div>
             <footer className="flex items-center justify-between gap-3 p-4">
                 <a
