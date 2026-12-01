@@ -10,6 +10,7 @@ use App\Http\Requests\RejectActivityRequest;
 use App\Http\Resources\ActivityResource;
 use App\Models\Activity;
 use App\Progress\ProgressCalculator;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -52,7 +53,7 @@ final class ReviewController extends Controller
                 'position' => $position === false ? null : $position + 1,
                 'total' => count($queue),
                 'previousId' => $position === false || $position === 0 ? null : $queue[$position - 1],
-                'nextId' => $position === false ? ($queue[0] ?? null) : ($queue[$position + 1] ?? null),
+                'nextId' => $this->nextAfter($activity),
             ],
         ]);
     }
@@ -95,10 +96,20 @@ final class ReviewController extends Controller
             ->pluck('id')->map(fn ($id): int => (int) $id)->all());
     }
 
+    /**
+     * A pendente seguinte do curso na ordem da fila (created_at, id); depois
+     * da última, volta para a mais antiga que sobrou.
+     */
     private function nextAfter(Activity $activity): ?int
     {
-        $next = Activity::query()->pending()->inCourse($activity->courseId())
-            ->whereKeyNot($activity->id)->oldest()->orderBy('id')->value('id');
+        $others = fn (): Builder => Activity::query()->pending()->inCourse($activity->courseId())
+            ->whereKeyNot($activity->id)->oldest()->orderBy('id');
+
+        $next = $others()
+            ->where(fn (Builder $query) => $query
+                ->where('created_at', '>', $activity->created_at)
+                ->orWhere(fn (Builder $tie) => $tie->where('created_at', $activity->created_at)->where('id', '>', $activity->id)))
+            ->value('id') ?? $others()->value('id');
 
         return $next === null ? null : (int) $next;
     }

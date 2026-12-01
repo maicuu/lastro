@@ -61,6 +61,21 @@ it('refuses a second decision on the same activity', function () {
     expect($this->first->fresh()->status)->toBe(ActivityStatus::Rejected);
 });
 
+it('advances to the activity after the current one and wraps to the oldest at the end', function () {
+    $third = Activity::factory()->for($this->student, 'student')->for($this->extensao, 'category')
+        ->create(['hours' => 2, 'created_at' => now()]);
+
+    $this->actingAs($this->coordinator)->get(route('coordinator.review.show', $this->second))
+        ->assertInertia(fn (Assert $page) => $page->where('queue.position', 2)->where('queue.nextId', $third->id));
+    $this->actingAs($this->coordinator)->get(route('coordinator.review.show', $third))
+        ->assertInertia(fn (Assert $page) => $page->where('queue.position', 3)->where('queue.nextId', $this->first->id));
+
+    $this->actingAs($this->coordinator)->post(route('coordinator.review.approve', $this->second))
+        ->assertRedirect(route('coordinator.review.show', $third));
+    $this->actingAs($this->coordinator)->post(route('coordinator.review.reject', $third), ['reason' => 'Falta a assinatura do responsável.'])
+        ->assertRedirect(route('coordinator.review.show', $this->first));
+});
+
 it('returns to the queue page when nothing is left', function () {
     $this->second->delete();
 

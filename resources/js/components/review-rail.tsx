@@ -11,6 +11,7 @@ import { useMediaQuery } from '@/hooks/use-media-query';
 import { layoutChart, toChartCategories } from '@/lib/flowchart-layout';
 import { formatDate } from '@/lib/format';
 import { describeReviewImpact } from '@/lib/impact';
+import { reviewColumn } from '@/lib/review-column';
 import { dashboard } from '@/routes/coordinator';
 import {
     approve as approveRoute,
@@ -84,26 +85,21 @@ export function ReviewRail({
         }
     };
 
-    useHotkeys({
-        v: approve,
-        r: startReject,
-        j: () => go(queue.nextId),
-        k: () => go(queue.previousId),
-        '?': () => setHelpOpen(true),
-    });
+    // com a ajuda aberta nenhum atalho age; com o motivo aberto, V não valida
+    useHotkeys(
+        helpOpen
+            ? {}
+            : {
+                  ...(rejecting ? {} : { v: approve }),
+                  r: startReject,
+                  j: () => go(queue.nextId),
+                  k: () => go(queue.previousId),
+                  '?': () => setHelpOpen(true),
+              },
+    );
 
     const columnActivities = useMemo(
-        () =>
-            categoryActivities.map((a) => ({
-                ...a,
-                // o contorno aceso marca só a atividade em revisão, não as
-                // decisões que o aluno ainda não viu
-                unseen: false,
-                status:
-                    a.id === activity.id && settling
-                        ? ('approved' as const)
-                        : a.status,
-            })),
+        () => reviewColumn(categoryActivities, activity.id, settling),
         [categoryActivities, activity.id, settling],
     );
     const mini = category

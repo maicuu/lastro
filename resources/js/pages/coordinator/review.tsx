@@ -27,7 +27,7 @@ export default function Review(props: ReviewProps) {
                 >
                     <ProofViewer proof={activity.proof} />
                 </section>
-                <ReviewRail {...props} />
+                <ReviewRail key={activity.id} {...props} />
             </div>
         </>
     );
