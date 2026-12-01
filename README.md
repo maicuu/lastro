@@ -2,7 +2,7 @@
 
 Controle de horas complementares: o aluno envia cada atividade com o comprovante, a coordenação do curso valida ou rejeita com o comprovante à vista, e o progresso é calculado respeitando o teto de horas de cada categoria.
 
-> Reescrita, em stack atual, de um sistema acadêmico que fiz em 2019 (Laravel 5.7). A instituição dos dados de demonstração ("Faculdade Serra Clara") e todos os dados são fictícios.
+> Reescrita, em stack atual, das regras de um sistema acadêmico de 2019 (Laravel 5.7). A instituição dos dados de demonstração ("Faculdade Serra Clara") e todos os dados são fictícios.
 
 ## Telas
 
