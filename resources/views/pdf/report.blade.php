@@ -14,6 +14,9 @@
     th { text-align: left; font-size: 7.5pt; text-transform: uppercase; letter-spacing: .6pt; border-bottom: 1.2pt solid #15171c; padding: 2mm 1mm; }
     td { padding: 2mm 1mm; border-bottom: .5pt solid #d5d8dd; vertical-align: top; }
     .num { text-align: right; white-space: nowrap; }
+    /* o dompdf não quebra palavras longas (título, URL no motivo): layout fixo com larguras explícitas */
+    table.activities { table-layout: fixed; }
+    table.activities td { word-wrap: break-word; }
     .bar { position: relative; height: 3.6mm; background: #f1f2f4; margin-top: 1mm; }
     .fill { position: absolute; left: 0; top: 0; bottom: 0; }
     .cap { position: absolute; top: -1.2mm; bottom: -1.2mm; border-left: 1.2pt solid #15171c; }
@@ -76,9 +79,9 @@
 
 <div class="rule"></div>
 <h2>Atividades enviadas</h2>
-<table>
+<table class="activities">
     <thead>
-        <tr><th>Atividade</th><th>Categoria</th><th class="num">Horas</th><th class="status">Situação</th><th class="nowrap">Enviada em</th></tr>
+        <tr><th style="width: 38%">Atividade</th><th style="width: 20%">Categoria</th><th class="num" style="width: 9%">Horas</th><th class="status" style="width: 17%">Situação</th><th class="nowrap" style="width: 16%">Enviada em</th></tr>
     </thead>
     <tbody>
     @forelse ($activities as $activity)

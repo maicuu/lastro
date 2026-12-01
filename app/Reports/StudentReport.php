@@ -5,6 +5,7 @@ namespace App\Reports;
 use App\Models\User;
 use App\Progress\ProgressCalculator;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Barryvdh\DomPDF\PDF as DomPdf;
 use Illuminate\Http\Response;
 use Illuminate\Support\Str;
 
@@ -13,6 +14,11 @@ final class StudentReport
     public function __construct(private ProgressCalculator $calculator) {}
 
     public function stream(User $student): Response
+    {
+        return $this->pdf($student)->stream('relatorio-'.Str::slug($student->name).'.pdf');
+    }
+
+    public function pdf(User $student): DomPdf
     {
         $enrollment = $student->enrollment()->with('course')->firstOrFail();
         $progress = $this->calculator->forStudent($student);
@@ -31,6 +37,6 @@ final class StudentReport
             'scale' => $scale,
             'activities' => $student->activities()->with('category')->oldest()->orderBy('id')->get(),
             'issuedAt' => now(),
-        ])->setPaper('a4')->setOption(['enable_font_subsetting' => true])->stream('relatorio-'.Str::slug($student->name).'.pdf');
+        ])->setPaper('a4')->setOption(['enable_font_subsetting' => true]);
     }
 }
