@@ -20,7 +20,7 @@ final class DemoProofs
             'name' => $student->name,
             'title' => $title,
             'hours' => $hours,
-        ])->setPaper('a4', 'landscape')->setOption(['enable_font_subsetting' => true])->output();
+        ])->setPaper('a4', 'landscape')->setOptions(['enable_font_subsetting' => true, 'temp_dir' => PdfTempDir::path()], true)->output();
 
         // O dompdf deixa a árvore de frames em ciclos de referência (~5 MB por PDF); sem coletar,
         // a semente estoura o memory_limit padrão de 128 MB.

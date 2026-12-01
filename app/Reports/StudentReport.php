@@ -4,6 +4,7 @@ namespace App\Reports;
 
 use App\Models\User;
 use App\Progress\ProgressCalculator;
+use App\Support\PdfTempDir;
 use Barryvdh\DomPDF\Facade\Pdf;
 use Barryvdh\DomPDF\PDF as DomPdf;
 use Illuminate\Http\Response;
@@ -37,6 +38,6 @@ final class StudentReport
             'scale' => $scale,
             'activities' => $student->activities()->with('category')->oldest()->orderBy('id')->get(),
             'issuedAt' => now(),
-        ])->setPaper('a4')->setOption(['enable_font_subsetting' => true]);
+        ])->setPaper('a4')->setOptions(['enable_font_subsetting' => true, 'temp_dir' => PdfTempDir::path()], true);
     }
 }

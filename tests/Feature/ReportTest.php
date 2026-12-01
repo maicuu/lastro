@@ -20,6 +20,20 @@ it('streams the report to the student', function () {
     expect($response->getContent())->toStartWith('%PDF');
 });
 
+it('renders with a writable temp dir inside storage, not the system one', function () {
+    // `php artisan serve` no Windows não repassa TEMP/TMP: o temp do sistema fica inutilizável
+    $dompdf = app(StudentReport::class)->pdf($this->student)->getDomPDF();
+    $tempDir = $dompdf->getOptions()->getTempDir();
+
+    expect($tempDir)
+        ->toStartWith(storage_path())
+        ->and(is_dir($tempDir))->toBeTrue()
+        ->and(is_writable($tempDir))->toBeTrue()
+        // é o canvas (Cpdf) que usa o diretório ao subsetar fontes; ele guarda a própria cópia
+        ->and($dompdf->getCanvas()->get_cpdf()->tmp)->toBe($tempDir)
+        ->and($dompdf->getOptions()->getIsFontSubsettingEnabled())->toBeTrue();
+});
+
 it('streams the report to the coordinator of the course', function () {
     $this->actingAs(coordinatorOf($this->course))
         ->get(route('coordinator.students.report', $this->student))
