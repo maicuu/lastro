@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { categoryFill } from '@/lib/category-colors';
+import { ProgressLine } from '@/components/progress-line';
 import type { StudentProgress } from '@/types';
 
 export function ProgressStrip({
@@ -42,24 +42,7 @@ export function ProgressStrip({
                 </p>
                 {action}
             </div>
-            <div
-                className="mt-4 flex h-2 w-full overflow-hidden bg-muted"
-                role="img"
-                aria-label={`${progress.percent}% da carga exigida`}
-            >
-                {progress.categories
-                    .filter((c) => c.counted > 0)
-                    .map((c) => (
-                        <span
-                            key={c.id}
-                            className="h-full border-r border-paper last:border-r-0"
-                            style={{
-                                width: `${Math.min(100, (c.counted / progress.required) * 100)}%`,
-                                ...categoryFill(c.color),
-                            }}
-                        />
-                    ))}
-            </div>
+            <ProgressLine progress={progress} className="mt-4" />
         </section>
     );
 }
