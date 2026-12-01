@@ -6,24 +6,28 @@ use App\Enums\EnrollmentStatus;
 use App\Exceptions\AlreadyReviewed;
 use App\Models\Enrollment;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 final class ReviewEnrollment
 {
-    public function handle(Enrollment $enrollment, User $coordinator, EnrollmentStatus $decision): void
+    /**
+     * Same conditional write as ReviewActivity: the first decision on the
+     * pending row wins, the second one matches nothing.
+     */
+    public function handle(Enrollment $enrollment, User $coordinator, EnrollmentStatus $decision): Enrollment
     {
-        DB::transaction(function () use ($enrollment, $coordinator, $decision): void {
-            $locked = Enrollment::query()->lockForUpdate()->findOrFail($enrollment->id);
-
-            if ($locked->status !== EnrollmentStatus::Pending) {
-                throw new AlreadyReviewed;
-            }
-
-            $locked->update([
+        $decided = Enrollment::query()
+            ->whereKey($enrollment->id)
+            ->where('status', EnrollmentStatus::Pending)
+            ->update([
                 'status' => $decision,
                 'reviewed_by' => $coordinator->id,
                 'reviewed_at' => now(),
             ]);
-        });
+
+        if ($decided === 0) {
+            throw new AlreadyReviewed;
+        }
+
+        return $enrollment->refresh();
     }
 }

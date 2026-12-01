@@ -2,6 +2,7 @@
 
 use App\Models\Enrollment;
 use App\Models\User;
+use Illuminate\Testing\Fluent\AssertableJson;
 use Inertia\Testing\AssertableInertia as Assert;
 
 it('forbids students from coordinator pages', function () {
@@ -26,6 +27,7 @@ it('lets approved students into the dashboard and shares their context', functio
     $this->actingAs(approvedStudent())->get(route('student.dashboard'))
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
+            ->has('auth.user', fn (AssertableJson $user) => $user->hasAll(['id', 'name', 'email', 'role']))
             ->where('auth.user.role', 'student')
             ->where('enrollment.status', 'approved')
             ->where('badges.unseenDecisions', 0)

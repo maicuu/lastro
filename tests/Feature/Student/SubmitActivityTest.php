@@ -4,7 +4,9 @@ use App\Enums\ActivityStatus;
 use App\Models\Activity;
 use App\Models\ActivityCategory;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Inertia\Support\SessionKey;
 use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
@@ -84,4 +86,34 @@ it('does not allow withdrawing a reviewed activity', function () {
     $activity = Activity::factory()->approved()->for($this->student, 'student')->for($this->category, 'category')->create();
 
     $this->actingAs($this->student)->delete(route('student.activities.destroy', $activity))->assertForbidden();
+});
+
+it('keeps an activity that was decided while the withdrawal was on its way', function () {
+    Storage::disk('local')->put('proofs/x.pdf', '%PDF-1.4');
+    $activity = Activity::factory()->for($this->student, 'student')->for($this->category, 'category')->create(['proof_path' => 'proofs/x.pdf']);
+    $coordinatorId = coordinatorOf($this->course)->id;
+    interleaveBefore('delete from "activities"', fn () => DB::table('activities')->where('id', $activity->id)->update([
+        'status' => ActivityStatus::Approved->value,
+        'reviewed_by' => $coordinatorId,
+        'reviewed_at' => now(),
+    ]));
+    $panel = route('student.dashboard', ['atividade' => $activity->id]);
+
+    $this->actingAs($this->student)->from($panel)->delete(route('student.activities.destroy', $activity))
+        ->assertRedirect($panel)
+        ->assertSessionHas(SessionKey::FLASH_DATA, ['toast' => ['type' => 'error', 'message' => 'Essa atividade já foi decidida e não pode mais ser retirada.']]);
+
+    expect($activity->fresh()?->status)->toBe(ActivityStatus::Approved);
+    Storage::disk('local')->assertExists('proofs/x.pdf');
+});
+
+it('forbids withdrawing a pending activity of another student', function () {
+    Storage::disk('local')->put('proofs/other.pdf', '%PDF-1.4');
+    $classmate = approvedStudent($this->course);
+    $activity = Activity::factory()->for($classmate, 'student')->for($this->category, 'category')->create(['proof_path' => 'proofs/other.pdf']);
+
+    $this->actingAs($this->student)->delete(route('student.activities.destroy', $activity))->assertForbidden();
+
+    expect($activity->fresh()?->status)->toBe(ActivityStatus::Pending);
+    Storage::disk('local')->assertExists('proofs/other.pdf');
 });

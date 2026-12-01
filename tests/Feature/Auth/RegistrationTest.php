@@ -51,3 +51,12 @@ it('rejects a registration number already in use', function () {
 it('requires an existing course', function () {
     $this->post(route('register.store'), registration(['course_id' => 999]))->assertSessionHasErrors('course_id');
 });
+
+it('ignores a role or an enrollment status sent in the registration body', function () {
+    $this->post(route('register.store'), registration(['role' => 'admin', 'status' => 'approved']))
+        ->assertRedirect(route('home'));
+
+    $user = User::where('email', 'bea@example.com')->firstOrFail();
+    expect($user->role)->toBe(Role::Student)
+        ->and($user->enrollment->status)->toBe(EnrollmentStatus::Pending);
+});

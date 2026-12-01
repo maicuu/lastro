@@ -6,7 +6,6 @@ use App\Enums\ActivityStatus;
 use App\Exceptions\AlreadyReviewed;
 use App\Models\Activity;
 use App\Models\User;
-use Illuminate\Support\Facades\DB;
 
 final class ReviewActivity
 {
@@ -20,16 +19,17 @@ final class ReviewActivity
         return $this->decide($activity, $coordinator, ActivityStatus::Rejected, $reason);
     }
 
+    /**
+     * A single conditional write instead of read-then-write: only one decision
+     * can match the still-pending row, on any database driver (SQLite ignores
+     * lockForUpdate).
+     */
     private function decide(Activity $activity, User $coordinator, ActivityStatus $status, ?string $reason): Activity
     {
-        return DB::transaction(function () use ($activity, $coordinator, $status, $reason): Activity {
-            $locked = Activity::query()->lockForUpdate()->findOrFail($activity->id);
-
-            if (! $locked->isPending()) {
-                throw new AlreadyReviewed;
-            }
-
-            $locked->update([
+        $decided = Activity::query()
+            ->whereKey($activity->id)
+            ->where('status', ActivityStatus::Pending)
+            ->update([
                 'status' => $status,
                 'rejection_reason' => $reason,
                 'reviewed_by' => $coordinator->id,
@@ -37,7 +37,10 @@ final class ReviewActivity
                 'decision_seen_at' => null,
             ]);
 
-            return $locked;
-        });
+        if ($decided === 0) {
+            throw new AlreadyReviewed;
+        }
+
+        return $activity->refresh();
     }
 }

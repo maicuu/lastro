@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Student;
 
 use App\Actions\SubmitActivity;
+use App\Enums\ActivityStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreActivityRequest;
 use App\Models\Activity;
@@ -39,13 +40,25 @@ final class ActivityController extends Controller
         return to_route('student.dashboard', ['atividade' => $activity->id]);
     }
 
-    public function destroy(Activity $activity): RedirectResponse
+    public function destroy(Request $request, Activity $activity): RedirectResponse
     {
         Gate::authorize('delete', $activity);
 
-        Storage::disk('local')->delete($activity->proof_path);
-        $activity->delete();
+        // Conditional delete: a decision that lands after the policy check
+        // keeps the activity (and its proof) instead of being wiped out.
+        $withdrawn = Activity::query()
+            ->whereKey($activity->id)
+            ->where('user_id', $this->currentUser($request)->id)
+            ->where('status', ActivityStatus::Pending)
+            ->delete();
 
+        if ($withdrawn === 0) {
+            Inertia::flash('toast', ['type' => 'error', 'message' => 'Essa atividade já foi decidida e não pode mais ser retirada.']);
+
+            return back(fallback: route('student.dashboard', ['atividade' => $activity->id]));
+        }
+
+        Storage::disk('local')->delete($activity->proof_path);
         Inertia::flash('toast', ['type' => 'success', 'message' => 'Envio retirado.']);
 
         return to_route('student.dashboard');

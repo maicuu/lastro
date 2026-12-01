@@ -16,7 +16,6 @@ declare module '@inertiajs/core' {
             auth: Auth;
             enrollment: SharedEnrollment;
             badges: Badges;
-            sidebarOpen: boolean;
             [key: string]: unknown;
         };
     }
