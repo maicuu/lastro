@@ -2,6 +2,9 @@
 
 namespace App\Http\Middleware;
 
+use App\Enums\Role;
+use App\Models\Activity;
+use App\Models\User;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -35,13 +38,59 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
+        $user = $request->user();
+        $user = $user instanceof User ? $user : null;
+
         return [
             ...parent::share($request),
             'name' => config('app.name'),
-            'auth' => [
-                'user' => $request->user(),
-            ],
-            'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'institution' => config('lastro.institution'),
+            'demo' => (bool) config('lastro.demo'),
+            'auth' => ['user' => $user],
+            'enrollment' => fn () => $this->enrollment($user),
+            'badges' => fn () => $this->badges($user),
+            'sidebarOpen' => false,
         ];
+    }
+
+    /**
+     * @return array{status: string, course: string}|null
+     */
+    private function enrollment(?User $user): ?array
+    {
+        if ($user === null || ! $user->hasRole(Role::Student)) {
+            return null;
+        }
+
+        $enrollment = $user->enrollment()->with('course')->first();
+
+        return $enrollment === null ? null : [
+            'status' => $enrollment->status->value,
+            'course' => $enrollment->course->name,
+        ];
+    }
+
+    /**
+     * @return array{unseenDecisions: int, pendingReviews: int}
+     */
+    private function badges(?User $user): array
+    {
+        $unseen = 0;
+        $pending = 0;
+
+        if ($user?->hasRole(Role::Student)) {
+            $unseen = $user->activities()
+                ->where('status', '!=', 'pending')
+                ->whereNull('decision_seen_at')
+                ->count();
+        }
+
+        $course = $user?->hasRole(Role::Coordinator) ? $user->coordinatedCourse : null;
+
+        if ($course !== null) {
+            $pending = Activity::query()->pending()->inCourse($course->id)->count();
+        }
+
+        return ['unseenDecisions' => $unseen, 'pendingReviews' => $pending];
     }
 }
