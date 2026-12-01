@@ -54,3 +54,11 @@ it('keeps the enrollment decision that reached the database first', function () 
 
     expect($enrollment->fresh()->status)->toBe(EnrollmentStatus::Rejected);
 });
+
+it('cannot reject enrollments of another course', function () {
+    $enrollment = Enrollment::factory()->for(makeCourse())->create();
+
+    $this->actingAs(coordinatorOf(makeCourse()))->post(route('coordinator.enrollments.reject', $enrollment))->assertForbidden();
+
+    expect($enrollment->fresh()->status)->toBe(EnrollmentStatus::Pending);
+});

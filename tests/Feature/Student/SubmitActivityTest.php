@@ -106,3 +106,14 @@ it('keeps an activity that was decided while the withdrawal was on its way', fun
     expect($activity->fresh()?->status)->toBe(ActivityStatus::Approved);
     Storage::disk('local')->assertExists('proofs/x.pdf');
 });
+
+it('forbids withdrawing a pending activity of another student', function () {
+    Storage::disk('local')->put('proofs/other.pdf', '%PDF-1.4');
+    $classmate = approvedStudent($this->course);
+    $activity = Activity::factory()->for($classmate, 'student')->for($this->category, 'category')->create(['proof_path' => 'proofs/other.pdf']);
+
+    $this->actingAs($this->student)->delete(route('student.activities.destroy', $activity))->assertForbidden();
+
+    expect($activity->fresh()?->status)->toBe(ActivityStatus::Pending);
+    Storage::disk('local')->assertExists('proofs/other.pdf');
+});
